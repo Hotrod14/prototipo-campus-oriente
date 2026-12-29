@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo Campus Oriente</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  /* Colores institucionales del manual de normas gráficas */
+  --uch-azul:#004B93; --uch-rojo:#E63329; --uch-amarillo:#FFD444; --uch-verde:#007E47;
+  /* Tokens de tema, al estilo de los design tokens de Paragon */
+  --color-primary:var(--uch-azul); --color-primary-dark:#003566; --color-primary-soft:#EAF1F9;
+  --color-success:var(--uch-verde); --color-danger:#B9231C; --color-accent:var(--uch-amarillo);
+  --text:#1F2630; --muted:#5B6673; --line:#DDE1E6; --bg:#F6F8FB; --surface:#FFFFFF;
+  --font-brand:"Timeless","Tinos","Times New Roman",serif;
+  --font-head:"PT Sans Narrow","Arial Narrow",sans-serif;
+  --font-body:"PT Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  /* Layout: barra institucional, pestañas del curso, y en la unidad un menú lateral con el contenido a la derecha */
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--font-body)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--color-primary)}
+:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
+h1,h2,h3{line-height:1.25;margin:0;text-wrap:balance}
+h1{font-size:24px} h2{font-size:19px} h3{font-size:16px}
+p{margin:0;max-width:68ch}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+.proto{background:var(--color-accent);color:#2B2200;font-size:13px;text-align:center;padding:5px 16px;font-weight:600}
+header{background:var(--color-primary);color:#fff}
+.bar{display:flex;align-items:center;gap:20px;min-height:68px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.brand{display:flex;align-items:center;gap:12px}
+.shield{width:34px;height:52px;border:1.5px dashed #fff;display:grid;place-items:center;font-size:9px;text-transform:uppercase;letter-spacing:.04em;writing-mode:vertical-rl;border-radius:3px}
+.wordmark{font-family:var(--font-brand);text-transform:uppercase;font-size:19px;line-height:1.1}
+.course-id{border-left:1px solid rgba(255,255,255,.4);padding-left:20px;font-size:13px;line-height:1.35}
+.course-id strong{display:block;font-size:15px}
+.who{margin-left:auto;font-size:13px;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:3px 12px}
+
+nav.tabs{background:var(--surface);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs a{padding:12px 14px;text-decoration:none;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;font-weight:600;font-size:14px}
+nav.tabs a[aria-current="page"]{color:var(--color-primary);border-bottom-color:var(--color-primary)}
+
+main{padding:24px 0 48px}
+main.wrap{padding-top:24px;padding-bottom:56px}
+.view{display:none}
+.view.on{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:20px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.muted{color:var(--muted);font-size:13px}
+.btn{background:var(--color-primary);color:#fff;border:1px solid var(--color-primary);border-radius:4px;padding:8px 18px;font-weight:600;text-decoration:none;display:inline-block}
+.btn:hover{background:var(--color-primary-dark)}
+.btn.ghost{background:transparent;color:var(--color-primary)}
+.btn.ghost:hover{background:var(--color-primary-soft)}
+.link{background:none;border:0;color:var(--color-primary);padding:4px 0;font-weight:600;font-size:13px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+
+details.sec{background:var(--surface);border:1px solid var(--line);border-radius:6px}
+details.sec summary{padding:14px 18px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
+details.sec summary::after{content:"+";color:var(--color-primary);font-size:20px;line-height:1}
+details.sec[open] summary::after{content:"–"}
+.sub{border-top:1px solid var(--line);padding:12px 18px}
+.sub a{display:flex;justify-content:space-between;gap:12px;text-decoration:none}
+
+.unit-layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;align-items:start}
+.unit-layout.closed{grid-template-columns:44px minmax(0,1fr)}
+.side{background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.side-head{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-weight:700;font-size:14px}
+.side-head a{text-decoration:none;font-size:18px;line-height:1}
+.side-head button{margin-left:auto;background:none;border:0;font-size:18px;color:var(--color-primary)}
+.closed .side-head{justify-content:center;padding:10px 0;border:0}
+.closed .side-head>*:not(button), .closed .side-body{display:none}
+.closed .side-head button{margin:0}
+.side .group{padding:10px 14px;font-size:13px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line)}
+.side ul{list-style:none;margin:0;padding:0}
+.side li button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 14px 13px 22px;font-size:14px}
+.side li button[aria-current="true"]{background:var(--color-primary-soft);box-shadow:inset 3px 0 0 var(--color-primary)}
+.ico{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;color:#8A939E}
+.done .ico{color:var(--color-success)}
+.check{margin-left:auto;color:var(--color-success);font-weight:700;visibility:hidden}
+.done .check{visibility:visible}
+
+.seq{display:flex;gap:6px}
+.seq button{width:38px;height:34px;border:1px solid var(--line);background:var(--surface);border-radius:4px}
+.seq button:disabled{opacity:.35;cursor:default}
+.comp{border-top:1px solid var(--line);padding-top:18px;margin-top:4px}
+.tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--color-primary);margin-bottom:6px}
+.video{aspect-ratio:16/9;background:#14202E;color:#fff;border-radius:6px 6px 0 0;display:grid;place-items:center;text-align:center;padding:16px;max-width:640px}
+.vbar{background:#0B131D;color:#C9D2DD;display:flex;gap:14px;padding:8px 14px;font-size:12px;border-radius:0 0 6px 6px;max-width:640px;align-items:center}
+.vbar i{flex:1;height:4px;background:#2C3C50;border-radius:2px}
+fieldset{border:0;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;max-width:640px}
+legend{padding:0;margin-bottom:10px}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:4px;padding:11px 14px;cursor:pointer}
+.opt input{accent-color:var(--color-primary)}
+.opt.ok{border:2px solid var(--color-success)}
+.opt.bad{border:2px solid var(--color-danger)}
+.fb{margin-top:10px;font-weight:600;min-height:1.5em}
+.hint{background:var(--color-primary-soft);border-radius:4px;padding:10px 14px;margin-top:8px;max-width:640px}
+.post{border:1px solid var(--line);border-radius:6px;padding:12px 16px;max-width:640px}
+
+.meter{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter span{display:block;height:100%;width:0;background:var(--color-success)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.doc{border:2px dashed #B7C0CB;border-radius:6px;padding:18px;background:var(--surface);min-height:150px;display:flex;flex-direction:column;gap:6px}
+.doc b{color:var(--color-primary)}
+.doc .muted{margin-top:auto}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:6px;padding:16px;text-align:center;font-weight:600;color:var(--color-primary)}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.sw div{border-radius:6px;padding:40px 12px 10px;font-size:13px;font-weight:600;color:#fff}
+.sw small{display:block;font-weight:400}
+
+footer{border-top:1px solid var(--line);padding:18px 0 30px;font-size:13px;color:var(--muted)}
+
+@media (max-width:820px){
+  .two,.unit-layout,.unit-layout.closed{grid-template-columns:minmax(0,1fr)}
+  .closed .side-head{justify-content:flex-end;padding:8px 14px}
+  .course-id{border:0;padding:0}
+  .who{display:none}
+}
+
+/* Identidad observada: se aplica sobre los estilos base */
+h1,h2,h3,nav.tabs a,details.sec summary,.side-head{font-family:var(--font-head);font-variant-numeric:lining-nums}
+h1,h2{color:var(--uch-azul)}
+body{font-size:16px}
+.proto{background:#2F2F2F;color:#fff}
+.stripe{display:grid;grid-template-columns:repeat(4,1fr);height:6px}
+.stripe i:nth-child(1){background:var(--uch-amarillo)} .stripe i:nth-child(2){background:var(--uch-verde)}
+.stripe i:nth-child(3){background:var(--uch-rojo)} .stripe i:nth-child(4){background:var(--uch-azul)}
+header{background:var(--surface);color:var(--color-primary);border-bottom:1px solid var(--line)}
+.bar{min-height:88px}
+.shield{border-color:var(--color-primary);height:56px}
+.wordmark{font-size:21px}
+.course-id{border-left:1px solid var(--line);color:var(--text)}
+.who{border:1px solid var(--color-primary);border-radius:8px;padding:8px 16px;font-weight:700;text-transform:uppercase}
+nav.tabs a{color:var(--color-primary);text-transform:uppercase;font-size:13px;font-weight:600}
+.btn{border-radius:8px;text-transform:uppercase;font-size:14px;letter-spacing:.02em;padding:10px 22px}
+.card,details.sec,.side,.doc,.post,.tile{border-radius:8px}
+h1.tit{border-bottom:1px solid var(--uch-amarillo);color:#2F2F2F;font-size:22px}
+h1.tit span{display:inline-block;background:var(--uch-amarillo);padding:8px 12px;text-transform:uppercase}
+th{background:var(--uch-azul);color:#fff}
+.side li button[aria-current="true"]{background:var(--uch-azul);color:#fff;box-shadow:none}
+.side li button[aria-current="true"] .ico, .side li button[aria-current="true"] .check{color:#fff}
+.sw div{border-radius:8px}
+footer{border:0;padding:0;background:var(--uch-azul);color:#fff;font-size:14px}
+.foot-body{padding:16px 0 32px}
+.viewer img{display:block;width:100%;max-width:900px;height:auto;border:1px solid var(--line);background:#fff}
+button.doc{border-style:solid;border-color:var(--color-primary);text-align:left;cursor:pointer}
+.on-blue{background:var(--uch-azul) !important}
+.on-blue figcaption{color:#fff !important}
+@media (max-width:820px){.course-id{border:0;padding:0}}
+.logo{display:block;width:auto;height:64px;min-height:1cm;max-width:100%;object-fit:contain}
+.foot-logo{padding:28px 20px 4px;display:flex}
+.foot-logo .logo{height:64px}
+.foot-logo .logo.vert{height:200px}
+.versions{display:flex;flex-wrap:wrap;gap:16px}
+.versions figure{margin:0;border:1px solid var(--line);border-radius:8px;padding:16px;background:#fff}
+.versions figcaption{margin-top:8px;font-size:13px;color:var(--muted)}
+@media (max-width:820px){.bar .logo{height:52px}}
+/* Facultad de Medicina, Campus Oriente: colores observados en su sitio */
+:root{--med-azul:#224897; --med-celeste:#1DA7D9; --med-gris:#646469; --med-gris-pie:#47464B; --med-barra:#324366;
+  --color-primary:#224897; --color-primary-dark:#18346F; --bg:#FFFFFF}
+.stripe{display:none}
+.proto{background:var(--med-barra)}
+h1,h2{color:var(--med-azul)}
+h1{font-size:28px} h2{font-size:22px}
+header{border:0}
+.course-id{color:var(--med-azul);text-transform:uppercase;font-family:var(--font-head)}
+.course-id strong{font-size:19px}
+nav.tabs{background:var(--med-gris);border:0}
+nav.tabs a{color:#fff;font-size:16px;font-weight:400;border-bottom-width:4px}
+nav.tabs a[aria-current="page"]{color:#fff;border-bottom-color:var(--med-celeste);font-weight:700}
+.who,.btn{border-radius:2px}
+.card,details.sec,.side,.doc,.post,.tile,.sw div,.versions figure{border-radius:0}
+h1.tit{border:0;border-bottom:5px solid var(--med-celeste);background:var(--med-azul);color:#fff;padding:10px 20px;font-size:28px}
+h1.tit span{background:none;padding:0}
+th{background:var(--med-gris)}
+.side li button{border-left:3px solid var(--med-celeste)}
+.side li button[aria-current="true"]{background:#ECECEC;color:var(--med-azul);font-weight:700}
+.side li button[aria-current="true"] .ico{color:var(--med-azul)}
+.side li button[aria-current="true"] .check{color:var(--color-success)}
+footer{background:#000}
+.foot-band{background:var(--med-gris-pie);padding:12px 0;font-family:var(--font-head);text-transform:uppercase;font-size:16px}
+.foot-name{font-family:var(--font-head);font-weight:700;font-size:19px}
+.on-black{background:#000 !important}
+.on-black figcaption{color:#fff !important}
+nav.tabs a:focus-visible,footer a:focus-visible{outline-color:#fff;outline-offset:-4px}
+.side li button:focus-visible{outline-offset:-3px}
+.foot-band a{color:#fff;text-decoration:none;margin-right:28px;display:inline-block;padding:2px 4px}
+.foot-band a:hover{text-decoration:underline}
+.foot-notes{margin-top:10px;font-size:13px}
+.foot-notes a{color:#fff;margin-left:8px}
+.field{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px;max-width:640px}
+.field input,.field textarea,.viewer select{font:inherit;font-weight:400;border:1px solid #8A939E;padding:8px 10px;background:#fff;color:var(--text);max-width:100%}
+.field textarea{min-height:76px;resize:vertical}
+.error{color:var(--color-danger);font-weight:600;font-size:14px}
+.reply{border-left:3px solid var(--med-celeste);padding:4px 0 4px 12px;margin-top:10px}
+.post p.user{white-space:pre-wrap;overflow-wrap:anywhere}
+.post h3{overflow-wrap:anywhere}
+.post .stack{gap:8px;margin-top:10px}
+.confirm{border:2px solid var(--med-azul);padding:12px 14px;margin-top:8px;max-width:640px}
+.donebox{border-top:1px solid var(--line);padding-top:14px}
+button:disabled{cursor:default}
+.btn:disabled{opacity:.45}
+.seq.labeled{gap:8px}
+.seq.labeled button{width:auto;height:38px;padding:0 14px;border:1px solid var(--color-primary);color:var(--color-primary);border-radius:2px;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+.seq.labeled button:not(:disabled):hover{background:var(--color-primary-soft)}
+.only-narrow{display:none}
+.seq.seq-end{justify-content:space-between;border-top:1px solid var(--line);padding-top:16px}
+fieldset{min-width:0}
+.field input,.field textarea,.viewer select{font-size:16px}
+@media (max-width:820px){
+  .wrap{padding-left:16px;padding-right:16px}
+  h1{font-size:23px} h2{font-size:19px}
+  h1.tit{font-size:23px;padding:8px 14px}
+  .card{padding:16px}
+  nav.tabs .wrap{flex-wrap:wrap;justify-content:flex-start;gap:0;overflow:visible;padding-left:6px;padding-right:6px}
+  nav.tabs a{font-size:15px;padding:11px 10px}
+  .only-narrow{display:inline}
+  .side-head{padding:8px 12px}
+  .side-head a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;font-size:24px}
+  .side-head button{min-height:44px;font-size:14px;font-weight:700;border:1px solid var(--color-primary);padding:0 12px;white-space:nowrap}
+  .closed .side-head{justify-content:flex-start;padding:8px 12px}
+  .closed .side-head>a{display:inline-flex}
+  .closed .side-head>span{display:inline}
+  .closed .side-head button{margin-left:auto}
+  .btn,.link,.seq button{min-height:44px}
+  .seq button{min-width:44px}
+  .seq.labeled button{height:44px}
+  .seq.seq-end button{flex:1}
+  .foot-band a{padding:10px 4px;margin-right:18px}
+  .foot-notes a{display:inline-block;padding:8px 0}
+}
+
+/* Casos borde y difíciles */
+h1,h2,h3,summary,.side li button span,article>.row>h1{overflow-wrap:anywhere;min-width:0}
+article,.card,details.sec,.post{min-width:0}
+.alert{border:1px solid var(--color-danger);border-left-width:5px;background:#FFF6F5;padding:14px 16px;max-width:640px;display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.alert.soft{border-color:var(--med-azul);background:var(--color-primary-soft)}
+.alert-t{font-weight:700}
+.alert .row,.endbox .row{gap:10px}
+.note{font-size:14px;color:var(--muted);margin-top:6px}
+.note:empty{margin:0}
+.warn{font-size:13px;border-left:3px solid var(--uch-amarillo);background:#FFF9E5;padding:6px 10px;max-width:640px}
+.under{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:640px}
+.video-fail{background:#14202E;border-radius:6px;padding:20px 16px;max-width:640px;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:240px;justify-content:center}
+.video-fail .alert{margin:0;width:100%}
+.transcript{border:1px solid var(--line);padding:12px 16px;max-width:640px;margin-top:8px}
+.spin{display:inline-block;width:20px;height:20px;border:3px solid #8A939E;border-top-color:var(--med-celeste);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.editf{margin-top:8px}
+.endbox{border:2px solid var(--med-azul);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.endbox .btn{text-align:center}
+.crumb{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:-8px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.pill.open{color:var(--color-success)} .pill.soon{color:#8A5A00;background:#FFF3CC} .pill.closed{color:var(--color-danger)}
+.flash{animation:flash 2s ease-out}
+@keyframes flash{from{background:#FFF3CC}to{background:transparent}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:12px;background:#1F2630;color:#fff;padding:10px 18px;font-weight:700;z-index:40;max-width:calc(100% - 32px);opacity:0;pointer-events:none}
+.toast.on{opacity:1}
+.netbar{position:sticky;top:0;z-index:20;background:var(--color-danger);color:#fff;padding:8px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:700;text-align:center}
+.netbar button,.simbar button,.simbar a{background:#fff;color:#1F2630;border:0;border-radius:2px;padding:6px 14px;font-weight:700;font-size:14px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.simbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#2F2F2F;color:#fff;border-top:3px solid var(--uch-amarillo);padding:10px 16px;display:flex;gap:10px 16px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:14px}
+.overlay{position:fixed;inset:0;background:rgba(20,32,46,.6);z-index:50;display:grid;place-items:center;padding:16px}
+.overlay .card{max-width:440px;width:100%}
+.proto a{color:#fff;margin-left:10px;white-space:nowrap;display:inline-block;padding:2px 0}
+.helpbtn{margin-left:auto;border:1px solid var(--color-primary);padding:8px 16px;font-weight:700;text-transform:uppercase;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.who{margin-left:0}
+.helpbtn + .who{margin-left:-8px}
+.helpbtn,.who{padding:0 16px;font-size:13px;line-height:1.2;border:1px solid var(--color-primary);border-radius:2px;align-items:center;justify-content:center}
+@media (min-width:821px){.who{display:inline-flex}.helpbtn,.who{min-height:38px}}
+.caselist{list-style:none;margin:0;padding:0}
+.caselist li{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:6px 12px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.cid{font-size:13px;color:var(--muted);font-weight:700}
+.loading{display:flex;gap:10px;align-items:center;padding:16px 0}
+@media (max-width:820px){
+  .caselist li{grid-template-columns:minmax(0,1fr) auto}
+  .cid{grid-column:1/-1;margin-bottom:-4px}
+  .netbar button,.simbar button,.simbar a,.alert .btn{min-height:44px}
+  .alert .btn{display:inline-flex;align-items:center}
+  .helpbtn{padding:8px 12px}
+  .simbar{font-size:13px;padding:8px 12px;gap:8px}
+}
+</style>
+</head>
+<body>
+<div class="proto">Prototipo de diseño. No es un sitio oficial ni está en funcionamiento.<a href="#casos">Probar casos difíciles</a></div>
+<div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><img class="logo" src="logo-facultad-medicina.png" alt="Facultad de Medicina, Universidad de Chile" width="238" height="110"></div>
+    <div class="course-id"><strong>Campus Oriente</strong></div>
+    <a class="helpbtn" href="#ayuda">Ayuda</a>
+    <span class="who">Vista de estudiante</span>
+  </div>
+</header>
+<nav class="tabs" aria-label="Secciones del curso">
+  <div class="wrap">
+    <a href="#curso">Curso</a>
+    <a href="#unidad">Unidad</a>
+    <a href="#progreso">Progreso</a>
+    <a href="#fechas">Fechas</a>
+    <a href="#discusion">Discusión</a>
+    <a href="#documentos">Documentos</a>
+  </div>
+</nav>
+
+<div class="netbar" id="netbar" role="alert" hidden><span>Estás sin conexión. Vuelve a enviar cuando regrese.</span><button type="button" data-act="retry-net">Reintentar</button></div>
+
+<main class="wrap">
+
+<section class="view" id="v-curso">
+  <div class="two">
+    <div class="stack">
+      <h1 class="tit"><span>Nombre del curso</span></h1>
+      <p>Curso del Campus Oriente, Facultad de Medicina, Universidad de Chile.</p>
+      <div id="course-empty"></div>
+      <div class="stack" id="course-body">
+      <div class="row"><a class="btn" id="start" href="#unidad">Comenzar curso</a></div>
+      <details class="sec" open>
+        <summary>Sección 1: Introducción</summary>
+        <div class="sub"><a href="#unidad"><span>Subsección 1.1: Primeros pasos</span><span class="muted" id="sub-done">0 de 4 completadas</span></a></div>
+        <div class="sub"><div class="row between"><span>Subsección 1.2: Material del curso</span><a href="#documentos">Ver documentos</a></div></div>
+      </details>
+      <details class="sec">
+        <summary>Sección 2: Contenidos</summary>
+        <div class="sub muted">Contenido disponible pronto.</div>
+      </details>
+      <details class="sec">
+        <summary>Sección 3: Evaluación y cierre</summary>
+        <div class="sub muted">Contenido disponible pronto.</div>
+      </details>
+      </div>
+    </div>
+    <aside class="stack">
+      <div class="card stack">
+        <h3>Herramientas del curso</h3>
+        <a href="#documentos">Documentos del curso</a>
+        <a href="#discusion">Foro de discusión</a>
+      </div>
+      <div class="card stack">
+        <h3>Fechas importantes</h3>
+        <p class="muted" id="due-card"></p>
+        <a href="#fechas">Ver todas</a>
+      </div>
+      <div class="card stack">
+        <h3>Páginas marcadas</h3>
+        <div class="stack" id="marked" style="gap:6px"></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="view" id="v-unidad">
+  <div class="unit-layout" id="layout">
+    <aside class="side">
+      <div class="side-head">
+        <a href="#curso" aria-label="Volver al curso">‹</a>
+        <span>Sección 1: Introducción</span>
+        <button id="toggle" aria-label="Mostrar u ocultar el menú" aria-expanded="true">☰<span class="only-narrow"> Unidades</span></button>
+      </div>
+      <div class="side-body">
+        <div class="group">Subsección 1.1: Primeros pasos</div>
+        <ul id="units"></ul>
+      </div>
+    </aside>
+    <article class="card stack">
+      <div class="crumb" id="crumb"></div>
+      <div class="row between">
+        <h1 id="u-title"></h1>
+        <div class="seq labeled">
+          <button id="prev" title="Unidad anterior"><span aria-hidden="true">← </span>Anterior</button>
+          <button id="next" title="Unidad siguiente">Siguiente<span aria-hidden="true"> →</span></button>
+        </div>
+      </div>
+      <button class="link" id="mark" style="align-self:flex-start"></button>
+      <div id="mark-msg"></div>
+      <div id="u-body" class="stack"></div>
+      <div class="endbox" id="u-end" hidden></div>
+      <nav class="seq labeled seq-end" aria-label="Unidad anterior o siguiente">
+        <button id="prev-end"><span aria-hidden="true">← </span>Anterior</button>
+        <button id="next-end">Siguiente<span aria-hidden="true"> →</span></button>
+      </nav>
+    </article>
+  </div>
+</section>
+
+<section class="view" id="v-progreso">
+  <div class="stack">
+    <h1 class="tit"><span>Progreso</span></h1>
+    <div id="prog-alert"></div>
+    <div class="card stack">
+      <div class="row between"><h2>Avance del curso</h2><strong id="pct">0%</strong></div>
+      <div class="meter"><span id="meter"></span></div>
+      <p class="muted">Sube al completar cada unidad: marcar la lectura y el video, enviar la pregunta y publicar en la conversación.</p>
+      <p class="muted">El avance cuenta lo que completaste. No es tu nota.</p>
+    </div>
+    <div class="card scroll">
+      <table>
+        <thead><tr><th>Evaluación</th><th>Ponderación</th><th>Puntaje</th><th>Estado</th></tr></thead>
+        <tbody>
+          <tr><td>Problema de la unidad 3</td><td>Por definir</td><td id="score">Sin rendir</td><td id="due-state"></td></tr>
+          <tr><td>Evaluación final</td><td>Por definir</td><td>Sin rendir</td><td>Por definir</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-fechas">
+  <div class="stack">
+    <h1 class="tit"><span>Fechas</span></h1>
+    <div class="card scroll">
+      <table>
+        <thead><tr><th>Hito</th><th>Fecha</th><th>Estado</th></tr></thead>
+        <tbody id="dates-body"></tbody>
+      </table>
+    </div>
+    <p class="muted">Fechas de ejemplo.</p>
+  </div>
+</section>
+
+<section class="view" id="v-discusion">
+  <div class="stack">
+    <h1 class="tit"><span>Discusión</span></h1>
+    <p class="muted">Es un prototipo: lo que publiques queda solo en este navegador.</p>
+    <div><button class="btn" id="new-post" aria-expanded="false" aria-controls="new-form">Nueva publicación</button></div>
+    <form class="card stack" id="new-form" hidden novalidate>
+      <label class="field">Título<input id="new-title" maxlength="120" data-draft="new_title" data-count="c-title"></label>
+      <div class="under"><span class="muted" data-saved="new_title"></span><span class="muted" id="c-title"></span></div>
+      <label class="field">Mensaje<textarea id="new-body" maxlength="2000" data-draft="new_body" data-count="c-body"></textarea></label>
+      <div class="under"><span class="muted" data-saved="new_body"></span><span class="muted" id="c-body"></span></div>
+      <p class="warn">No publiques datos que identifiquen a un paciente: nombre, RUT, fotos o fechas de atención.</p>
+      <div class="error" id="new-error" role="alert"></div>
+      <div id="new-alert"></div>
+      <div class="row"><button class="btn send-btn" type="submit" data-label="Publicar">Publicar</button><button class="link" type="button" id="new-cancel">Cancelar</button></div>
+    </form>
+    <div class="stack" id="forum"></div>
+  </div>
+</section>
+
+<section class="view" id="v-documentos">
+  <div class="stack">
+    <h1 class="tit"><span>Documentos del curso</span></h1>
+    <p class="muted">Campus Oriente, Facultad de Medicina</p>
+    <p>Estos espacios esperan los documentos del curso y sus nombres son provisorios.</p>
+    <div class="docs">
+      <div class="doc"><b>Manual de normas gráficas</b><span>Identidad corporativa de la Universidad de Chile, 2017.</span><span class="muted">No incluido en esta versión</span></div>
+      <div class="doc"><b>Programa del curso</b><span>Objetivos, contenidos y calendario.</span><span class="muted">Por agregar</span></div>
+      <div class="doc"><b>Guía del estudiante</b><span>Cómo participar y cómo se evalúa.</span><span class="muted">Por agregar</span></div>
+      <div class="doc"><b>Lecturas</b><span>Material de apoyo por sección.</span><span class="muted">Por agregar</span></div>
+      <div class="doc"><b>Otro documento</b><span>Lo que necesites sumar.</span><span class="muted">Por agregar</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-componentes">
+  <div class="stack">
+    <h1 class="tit"><span>Componentes de Open edX hoy</span></h1>
+    <p>Resumen de la documentación oficial, revisada en diciembre de 2026. La versión actual se llama Verawood.</p>
+    <div class="card scroll">
+      <h2>Estructura de un curso</h2>
+      <table>
+        <thead><tr><th>Nivel</th><th>Qué es</th></tr></thead>
+        <tbody>
+          <tr><td>Sección</td><td>Gran división del curso.</td></tr>
+          <tr><td>Subsección</td><td>Parte de una sección. Puede llevar nota.</td></tr>
+          <tr><td>Unidad</td><td>Lo que el estudiante ve como una sola página.</td></tr>
+          <tr><td>Componente</td><td>Cada bloque de contenido dentro de la unidad.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card stack">
+      <h2>Agregar un componente en Studio</h2>
+      <p>Studio es la herramienta de autor. Trae cuatro tipos por defecto.</p>
+      <div class="tiles">
+        <div class="tile">Texto</div><div class="tile">Video</div><div class="tile">Problema</div><div class="tile">Discusión</div>
+      </div>
+      <p><strong>Problemas simples:</strong> selección única, selección múltiple, lista desplegable, respuesta numérica y respuesta de texto.</p>
+      <p><strong>Problemas avanzados:</strong> expresión matemática, respuesta abierta, arrastrar y soltar, y JavaScript propio.</p>
+    </div>
+    <div class="card stack">
+      <h2>Cómo se ve y se personaliza</h2>
+      <p>El estudiante ve un menú lateral plegable con las unidades. La unidad actual se resalta y un visto verde marca las completadas.</p>
+      <p>Las interfaces usan Paragon, el sistema de diseño de Open edX, hecho en React sobre Bootstrap. Su tema se cambia con design tokens, que son variables de color, tipografía y espaciado.</p>
+      <p><strong>Novedades de Verawood:</strong> barra lateral nueva en Studio, bibliotecas de contenido más integradas, panel de instructor renovado y un asistente de IA opcional dentro de la unidad.</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-identidad">
+  <div class="stack">
+    <h1 class="tit"><span>Identidad visual</span></h1>
+    <p>Lo observado el 29 de diciembre de 2026 en las páginas del Campus Oriente del sitio de la Facultad de Medicina. No es una guía oficial.</p>
+    <div class="card scroll">
+      <table>
+        <thead><tr><th>Elemento</th><th>Lo visto</th><th>Tipo</th></tr></thead>
+        <tbody>
+          <tr><td>Nombre</td><td>Campus Oriente, de la Facultad de Medicina. «Medicina Interna Oriente» es un departamento dentro del campus.</td><td><strong>Observado</strong></td></tr>
+          <tr><td>Identidad propia</td><td>No encontré una publicada para el campus. Sus páginas usan la de la Facultad.</td><td><strong>Observado</strong></td></tr>
+          <tr><td>Logo</td><td>Escudo en un tono junto a «Facultad de Medicina» en azul y «Universidad de Chile» debajo. Ya está en el encabezado.</td><td><strong>Observado</strong></td></tr>
+          <tr><td>Barra superior</td><td>Azul grisáceo #324366.</td><td><strong>Observado</strong></td></tr>
+          <tr><td>Menú principal</td><td>Franja gris #646469, texto blanco en mayúsculas y línea celeste en la sección activa.</td><td><strong>Observado</strong></td></tr>
+          <tr><td>Títulos</td><td>Banda y títulos en celeste #1DA7D9.</td><td><strong>Observado</strong></td></tr>
+          <tr><td>Enlaces y botones</td><td>Azul #224897, con esquinas rectas.</td><td><strong>Observado</strong></td></tr>
+          <tr><td>Menú lateral</td><td>Borde celeste a la izquierda y fondo gris en la página actual.</td><td><strong>Observado</strong></td></tr>
+          <tr><td>Pie de página</td><td>Franja gris #47464B sobre fondo negro.</td><td><strong>Observado</strong></td></tr>
+          <tr><td>Tipografía</td><td>Parece PT Sans Narrow en títulos y PT Sans en texto.</td><td><strong>Inferido</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card scroll">
+      <h2>Revisión contra el manual</h2>
+      <table>
+        <thead><tr><th>Regla</th><th>En el prototipo</th></tr></thead>
+        <tbody>
+          <tr><td>Colores institucionales, Pantone 287, 122, 348 y 032.</td><td>El escudo los mantiene. La interfaz usa los colores del sitio de la Facultad.</td></tr>
+          <tr><td>Sobre color, escudo a una tinta, en blanco o negro.</td><td>Cumple: pie negro con escudo blanco, sin soporte.</td></tr>
+          <tr><td>Barra institucional con los colores del escudo.</td><td>Retirada: el sitio de la Facultad no la usa.</td></tr>
+          <tr><td>Versión horizontal preferida, sin deformar ni reordenar.</td><td>Sin deformar. El pie usa el logo horizontal de la Facultad en blanco, que este manual no detalla.</td></tr>
+          <tr><td>Tamaño mínimo: 1 cm horizontal y 1,5 cm vertical.</td><td>Cumple: el menor mide 52 px de alto.</td></tr>
+          <tr><td>Área de resguardo.</td><td>El manual no define una. Se deja aire alrededor como criterio propio.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card stack">
+      <h2>Escudo y sus versiones</h2>
+      <div class="versions">
+        <figure><img class="logo" src="escudo-uchile-color.jpg" alt="Escudo horizontal a color" width="600" height="257"><figcaption>A color, para fondos claros.</figcaption></figure>
+        <figure><img class="logo" src="logo-facultad-medicina.png" alt="Logo de la Facultad de Medicina" width="238" height="110"><figcaption>Logo de la Facultad. Es el que usa el encabezado.</figcaption></figure>
+        <figure><img class="logo" src="escudo-uchile-negro.jpg" alt="Escudo horizontal en negro" width="600" height="257"><figcaption>En negro, para piezas a una tinta.</figcaption></figure>
+        <figure class="on-black"><img class="logo" src="escudo-uchile-blanco.png" alt="Escudo horizontal en blanco" width="600" height="257"><figcaption>En blanco horizontal, para fondos oscuros.</figcaption></figure>
+        <figure class="on-black"><img class="logo" src="logo-facultad-medicina-horizontal-blanco.png" alt="Logo de la Facultad de Medicina en blanco" width="238" height="110"><figcaption>Logo de la Facultad en blanco. Es el que usa el pie.</figcaption></figure>
+      </div>
+      <p>Las versiones en blanco se obtuvieron de los archivos en negro y gris. Conviene cambiarlas por los archivos oficiales en blanco.</p>
+    </div>
+    <div class="card stack">
+      <h2>Colores de la Facultad en este prototipo</h2>
+      <div class="sw">
+        <div style="background:#1DA7D9">Celeste<small>#1DA7D9</small></div>
+        <div style="background:#224897">Azul<small>#224897</small></div>
+        <div style="background:#646469">Gris<small>#646469</small></div>
+        <div style="background:#324366">Barra<small>#324366</small></div>
+      </div>
+      <p>Son los valores de las capturas de pantalla. Los títulos usan el azul, porque el celeste se leía poco sobre blanco.</p>
+    </div>
+    <div class="card stack">
+      <h2>Plataformas de cursos</h2>
+      <p><strong>Open UChile</strong> y <strong>EOL</strong> usan Open edX. EOL tiene un estilo propio, con celeste #009BDD.</p>
+      <p><strong>UAbierta</strong> tiene su propio sitio y su botón de ingreso lleva a Open UChile.</p>
+      <p>El prototipo mantiene la estructura de Open edX y usa el estilo de la Facultad de Medicina.</p>
+    </div>
+    <div class="card stack">
+      <h2>Guía web o kit de interfaz</h2>
+      <p>No encontré uno central para toda la universidad. Existe el manual de normas gráficas, que trata la identidad en general, y un kit del Departamento de Ciencias de la Computación que no pude abrir.</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-alcance">
+  <div class="stack">
+    <h1 class="tit"><span>Real o prototipo</span></h1>
+    <p>Qué se podría llevar a Open edX y qué es solo de esta maqueta, según la documentación y el código de la versión Verawood, revisados el 29 de diciembre de 2026.</p>
+    <div class="card stack">
+      <h2>Pasa a una integración real</h2>
+      <p><strong>De fábrica:</strong> curso y unidades, texto, video, problema, discusión, pistas, marcar página, anterior y siguiente, continuar el curso, avance, fechas y manual en PDF con salto a una página.</p>
+      <p><strong>Con tema y configuración:</strong> logo, colores, tipografía, encabezado y pie de la Facultad.</p>
+      <p><strong>Distinto en la versión real:</strong> la discusión de una unidad se abre en un panel al costado y el menú de unidades ocupa toda la pantalla en el teléfono.</p>
+    </div>
+    <div class="card stack">
+      <h2>Solo del prototipo</h2>
+      <p>Marcar como leída o visto, la confirmación al mostrar la respuesta y la pérdida del punto, completar la unidad 4 al publicar, el contador de unidades y la pestaña Unidad.</p>
+      <p>El contenido es de ejemplo y el video es simulado. Tu avance, tus borradores y lo que publiques quedan solo en este navegador.</p>
+    </div>
+    <div class="card stack">
+      <h2>Casos difíciles</h2>
+      <p><strong>Solo del prototipo:</strong> la página «Casos difíciles», las fallas simuladas y la barra que las anuncia. Ningún aviso, pedido o reporte se envía a nadie, el ingreso es simulado y las fechas y el límite de 3 intentos son ejemplos.</p>
+      <p><strong>Para una integración real:</strong> los mensajes con salida, el guardado de borradores y el aviso sobre datos de pacientes serían desarrollo propio o ajuste de tema. Falta confirmarlo con quien opere la plataforma.</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-casos">
+  <div class="stack">
+    <h1 class="tit"><span>Casos difíciles</span></h1>
+    <p>Herramienta del prototipo para ver qué pasa cuando algo falla. No es parte del curso. Toca «Probar» y sal cuando quieras con «Quitar».</p>
+    <div class="stack" id="cases"></div>
+    <div class="card stack">
+      <h2>Se ven usando el curso</h2>
+      <p>Borradores que no se pierden, puntaje que se mantiene, aviso antes de descartar o borrar, editar lo propio, reportar, contador de letras, páginas marcadas, fin de la subsección, una dirección por unidad y «Ayuda».</p>
+    </div>
+    <div class="card stack">
+      <h2>Volver al inicio</h2>
+      <p>El prototipo recuerda lo que hiciste en este navegador.</p>
+      <div><button class="btn ghost" type="button" data-act="reset">Empezar de cero</button></div>
+      <div class="confirm stack" id="reset-confirm" hidden><p>¿Borrar tu avance, borradores y publicaciones de este navegador?</p><div class="row"><button class="btn" type="button" data-act="reset-yes">Sí, borrar</button><button class="link" type="button" data-act="reset-no">Cancelar</button></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-ayuda">
+  <div class="stack">
+    <h1 class="tit"><span>Ayuda</span></h1>
+    <div class="card stack">
+      <h2>Si algo no funciona</h2>
+      <p><strong>No carga el video o la unidad:</strong> toca Reintentar. Si sigue, revisa tu conexión o prueba otra red.</p>
+      <p><strong>No se envió tu respuesta o tu publicación:</strong> no cierres la página y vuelve a enviar cuando tengas conexión.</p>
+      <p><strong>No puedes entrar al curso:</strong> revisa las <a href="#fechas">fechas</a> y tu inscripción.</p>
+    </div>
+    <div class="card stack">
+      <h2>Contacto</h2>
+      <p>Equipo docente y soporte: por definir.</p>
+      <div class="row"><a class="btn ghost" href="#curso">Volver al curso</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-nada">
+  <div class="stack">
+    <h1 class="tit"><span>Página no encontrada</span></h1>
+    <div class="alert" role="alert"><p class="alert-t">No encontramos esa página.</p><p>Tu avance no cambió.</p><div class="row"><a class="btn ghost" href="#curso">Ir al curso</a></div></div>
+  </div>
+</section>
+
+<section class="view" id="v-bloqueo">
+  <div class="stack">
+    <h1 class="tit"><span>Sin acceso</span></h1>
+    <div id="block"></div>
+  </div>
+</section>
+
+</main>
+<footer><div class="wrap foot-logo"><img class="logo" src="logo-facultad-medicina-horizontal-blanco.png" alt="Facultad de Medicina, Universidad de Chile" width="238" height="110"></div><div class="foot-body"><div class="wrap"><div class="foot-name">Facultad de Medicina, Campus Oriente</div>Prototipo con contenido de ejemplo, inspirado en la vista de estudiante de Open edX.<div class="foot-notes">Notas del prototipo:<a href="#componentes">Componentes de Open edX</a><a href="#identidad">Identidad visual</a><a href="#alcance">Real o prototipo</a><a href="#casos">Casos difíciles</a></div></div></div></footer>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="simbar" id="simbar" role="region" aria-label="Simulación del prototipo" hidden><span id="sim-text"></span><button type="button" id="sim-off">Quitar</button><a href="#casos">Ver casos</a></div>
+<div class="overlay" id="session" hidden><div class="card stack" role="alertdialog" aria-modal="true" aria-labelledby="s-title" aria-describedby="s-work"><h2 id="s-title">Tu sesión terminó. Ingresa de nuevo y volverás aquí.</h2><p id="s-work"></p><button class="btn" type="button" id="s-in">Ingresar (simulado)</button></div></div>
+
+<script>
+const ICONS = {
+  video: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3"/></svg>',
+  text: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h5"/></svg>',
+  problem: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg>',
+  talk: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>'
+};
+const PATIENT = 'No publiques datos que identifiquen a un paciente: nombre, RUT, fotos o fechas de atención.';
+const MAX_TRIES = 3; // número de ejemplo
+const UNITS = [
+  {title:'Unidad 1: Bienvenida', icon:'text', body:`
+    <div class="comp"><div class="tag">Componente de texto</div><h2>Antes de empezar</h2>
+    <p>Te damos la bienvenida a este curso del Campus Oriente de la Facultad de Medicina. Este es un texto de ejemplo: aquí van los objetivos y la forma de trabajo.</p></div>
+    <div class="donebox"><button class="btn ghost" id="done-btn"></button></div>`},
+  {title:'Unidad 2: Video de presentación', icon:'video', body:`
+    <div class="comp"><div class="tag">Componente de video</div>
+    <div id="video-slot"></div></div>
+    <div class="donebox"><button class="btn ghost" id="done-btn"></button></div>`},
+  {title:'Unidad 3: Pregunta de repaso', icon:'problem', body:`
+    <div class="comp"><div class="tag">Componente de problema</div><h2>Selección única</h2>
+    <p class="muted" id="points">0/1 punto (calificado)</p>
+    <p class="muted" id="tries"></p>
+    <fieldset><legend>En Open edX, ¿qué nivel ve el estudiante como una sola página?</legend>
+      <label class="opt"><input type="radio" name="q" id="q0" value="0"> La sección</label>
+      <label class="opt"><input type="radio" name="q" id="q1" value="1"> La subsección</label>
+      <label class="opt"><input type="radio" name="q" id="q2" value="2"> La unidad</label>
+      <label class="opt"><input type="radio" name="q" id="q3" value="3"> El componente</label>
+    </fieldset>
+    <div class="fb" id="fb" role="status"></div>
+    <div id="p-alert"></div>
+    <div class="hint" id="hint" hidden>Cada una reúne varios componentes.</div>
+    <div class="hint" id="answer" hidden>Respuesta: la unidad.</div>
+    <div class="confirm stack" id="confirm" role="group" aria-label="Confirmar mostrar respuesta" hidden>
+      <p>¿Mostrar la respuesta? Esta pregunta ya no sumará puntos.</p>
+      <div class="row"><button class="btn" id="show-yes">Sí, mostrar</button><button class="link" id="show-no">Cancelar</button></div>
+    </div>
+    <div class="row between" style="max-width:640px;margin-top:6px">
+      <button class="btn" id="send">Enviar</button>
+      <span class="row"><button class="link" id="h">Pista</button><button class="link" id="show" hidden>Mostrar respuesta</button></span>
+    </div></div>`},
+  {title:'Unidad 4: Conversemos', icon:'talk', body:`
+    <div class="comp"><div class="tag">Componente de discusión</div><h2>¿Qué te gustaría aprender?</h2>
+    <div class="post"><p class="muted">Respuesta de ejemplo</p><p>Me interesa aplicar lo del curso en mi trabajo diario.</p><div id="u4-report"></div><div id="u4-replies"></div></div>
+    <form class="stack" id="u4-form" novalidate style="margin-top:12px">
+      <label class="field">Tu respuesta<textarea id="u4-text" maxlength="2000" data-draft="u4" data-count="u4-count" aria-describedby="u4-warn"></textarea></label>
+      <div class="under"><span class="muted" data-saved="u4"></span><span class="muted" id="u4-count"></span></div>
+      <p class="warn" id="u4-warn">${PATIENT}</p>
+      <div class="error" id="u4-error" role="alert"></div>
+      <div id="u4-alert"></div>
+      <div class="row"><button class="btn send-btn" type="submit" data-label="Publicar">Publicar</button><a href="#discusion">Ir al foro</a></div>
+      <p class="muted">Es un prototipo: lo que publiques queda solo en este navegador.</p>
+    </form></div>`}
+];
+
+/* ---------- Estado y guardado ---------- */
+const KEY = 'campus-oriente-proto';
+const fresh = () => ({v:2, i:0, started:false, read:[], marked:[], answer:null, sentAnswer:null, tries:0, revealed:false, hint:false,
+  posts:[], replies:{}, drafts:{}, reported:[], replyTo:null, editing:null, seq:0});
+let state = fresh();
+let stored = false;      // true solo si el navegador de verdad guardó
+let sim = null;          // caso que se está simulando (solo prototipo)
+let realOffline = navigator.onLine === false;
+let cooldownUntil = 0, cooldownTimer = null;
+let videoNote = '', transcriptOpen = false, loading = null;
+
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); stored = true; }
+  catch(e){ stored = false; }
+  return stored;
+}
+function migrate(data){
+  const s = Object.assign(fresh(), data);
+  if(!data.v){
+    if(data.sent && data.answer !== null && data.answer !== undefined){ s.sentAnswer = data.answer; s.tries = 1; }
+    s.posts = (data.posts || []).map((p,n) => ({id:'n'+n, title:p.title, body:p.body}));
+    s.replies = {};
+    Object.entries(data.replies || {}).forEach(([k,list]) => s.replies[k] = list.map(t => ({id:'r'+(++s.seq), text:t})));
+    s.seq += s.posts.length;
+    s.v = 2;
+  }
+  return s;
+}
+const kept = () => stored ? 'quedó guardado en este navegador' : 'sigue aquí mientras no recargues la página';
+const offline = () => sim === 'E-02' || realOffline;
+const solved = () => state.sentAnswer === '2';
+const repliesOf = id => state.replies[id] || [];
+const closed = () => sim === 'E-06';
+function isDone(n){
+  if(n === 2) return state.revealed || (sim !== 'E-08' && solved());
+  if(n === 3) return repliesOf('u4').length > 0;
+  return state.read.includes(n);
+}
+const center = el => el.scrollIntoView({block:'center'});
+const doneCount = () => UNITS.filter((u,n) => isDone(n)).length;
+
+/* ---------- Mensajes: qué pasó, qué pasó con tu trabajo, qué puedes hacer ---------- */
+function alertBox(title, work, actions, cls){
+  return `<div class="alert ${cls||''}" role="alert"><p class="alert-t">${title}</p>${work?`<p>${work}</p>`:''}${actions?`<div class="row">${actions}</div>`:''}</div>`;
+}
+const act = (name, label, extra, ghost) => `<button type="button" class="${ghost?'link':'btn ghost'}" data-act="${name}" ${extra||''}>${label}</button>`;
+function toast(text){
+  const t = $('toast'); t.textContent = text; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => { t.classList.remove('on'); t.textContent = ''; }, 3500);
+}
+
+/* ---------- Borradores ---------- */
+function count(el){
+  const out = el.dataset.count && $(el.dataset.count);
+  if(out) out.textContent = el.value.length + ' de ' + el.maxLength + ' caracteres';
+}
+function savedNote(key){
+  document.querySelectorAll(`[data-saved="${key}"]`).forEach(n =>
+    n.textContent = state.drafts[key] && stored ? 'Borrador guardado en este navegador.' : '');
+}
+function setDraft(key, value){
+  if(value) state.drafts[key] = value; else delete state.drafts[key];
+  save(); savedNote(key);
+}
+function fillDrafts(root){
+  root.querySelectorAll('[data-draft]').forEach(el => {
+    el.value = state.drafts[el.dataset.draft] || '';
+    count(el); savedNote(el.dataset.draft);
+  });
+}
+document.addEventListener('input', e => {
+  const el = e.target;
+  if(el.dataset && el.dataset.draft){ setDraft(el.dataset.draft, el.value); count(el); }
+  if(el.dataset && el.dataset.edit !== undefined && state.editing){ state.editing[el.dataset.edit] = el.value; save(); count(el); }
+});
+
+/* ---------- Envíos ---------- */
+function sendBlocked(slot, what){
+  // Devuelve true si el envío no puede hacerse. Lo escrito no se toca.
+  if(sim === 'E-05'){ openSession(what); return true; }
+  if(offline()){
+    slot.innerHTML = alertBox('Estás sin conexión. Vuelve a enviar cuando regrese.',
+      what === 'answer' ? 'Tu respuesta sigue marcada.' : 'Tu texto sigue en el cuadro.', act('retry-net','Reintentar'));
+    center(slot);
+    return true;
+  }
+  if(Date.now() < cooldownUntil){ paintCooldown(); return true; }
+  return false;
+}
+function startCooldown(){
+  if(sim !== 'E-07') return;
+  cooldownUntil = Date.now() + 10000;
+  clearInterval(cooldownTimer);
+  cooldownTimer = setInterval(paintCooldown, 250);
+  paintCooldown();
+}
+function paintCooldown(){
+  const left = Math.ceil((cooldownUntil - Date.now()) / 1000);
+  document.querySelectorAll('.send-btn, #send').forEach(b => {
+    const label = b.id === 'send' ? 'Enviar' : b.dataset.label;
+    if(left > 0){ b.disabled = true; b.textContent = 'Espera ' + left + ' s'; }
+    else { b.textContent = label; b.disabled = b.id === 'send' ? (state.revealed || closed() || state.tries >= MAX_TRIES) : false; }
+  });
+  const msg = $('cool-msg');
+  if(msg){ msg.hidden = left <= 0; if(left > 0 && !msg.textContent) msg.textContent = 'Espera unos segundos para enviar otra vez.'; }
+  if(left <= 0) clearInterval(cooldownTimer);
+}
+
+/* ---------- Video ---------- */
+const TRANSCRIPT = `<div class="transcript"><p class="muted">Transcripción de ejemplo</p>
+  <p>Hola y bienvenidos al curso. En este video presentamos los objetivos, la forma de trabajo y cómo se evalúa.</p></div>`;
+const VIDEO = {
+  'V-01': ['No pudimos cargar el video.', ['retry','transcript','tell']],
+  'V-02': ['El video está tardando más de lo normal.', ['retry','transcript']],
+  'V-03': ['Tu navegador no puede reproducir este video. Prueba con otro o actualízalo.', ['download','transcript']],
+  'V-04': ['No pudimos conectar con el sitio del video. Prueba con otra red.', ['retry','transcript']]
+};
+const VIDEO_ACT = {
+  retry: () => act('retry','Reintentar'),
+  transcript: () => act('transcript', transcriptOpen ? 'Ocultar transcripción' : 'Leer transcripción', `aria-expanded="${transcriptOpen}"`),
+  tell: () => act('tell','Avisar al equipo docente'),
+  download: () => act('download','Descargar video')
+};
+function renderVideo(){
+  const slot = $('video-slot'); if(!slot) return;
+  const c = VIDEO[sim];
+  let h = c
+    ? `<div class="video-fail">${sim==='V-02'?'<span class="spin" aria-hidden="true"></span>':''}${alertBox(c[0], 'Tu avance del curso no cambió.', c[1].map(a => VIDEO_ACT[a]()).join(''))}</div>`
+    : `<div class="video"><span>Aquí va el video de presentación.<br>Video de ejemplo, todavía sin reproducción.</span></div>`;
+  if(sim === 'V-05') h += alertBox('Este video aún no tiene subtítulos.', 'Puedes verlo igual. Tu avance no cambia.', act('ask-subs','Pedirlos al equipo docente'), 'soft');
+  h += `<p class="note" role="status">${videoNote}</p>`;
+  if(transcriptOpen && c) h += TRANSCRIPT;
+  slot.innerHTML = h;
+}
+
+/* ---------- Problema ---------- */
+function paintProblem(){
+  if(!$('fb')) return;
+  const lockedByTries = state.tries >= MAX_TRIES;
+  const locked = state.revealed || closed() || lockedByTries;
+  const grading = sim === 'E-08' && state.sentAnswer !== null;
+  const changed = state.sentAnswer !== null && state.answer !== state.sentAnswer;
+  document.querySelectorAll('.opt').forEach((o,n) => {
+    const input = o.querySelector('input');
+    input.checked = state.answer === String(n);
+    input.disabled = state.revealed || closed() || (lockedByTries && !state.revealed);
+    o.classList.remove('ok','bad');
+    if(!grading && !changed && state.sentAnswer === String(n)) o.classList.add(n===2?'ok':'bad');
+  });
+  let msg = '';
+  if(grading || closed()) msg = '';
+  else if(state.revealed && !solved()) msg = 'Viste la respuesta, así que esta pregunta no suma puntos. La unidad cuenta como completada en tu avance, pero el avance no es tu nota.';
+  else if(changed) msg = 'Aún no envías esta alternativa. Tu puntaje se mantiene hasta que la envíes.';
+  else if(state.sentAnswer !== null) msg = solved() ? '✓ Respuesta correcta' : lockedByTries ? '✕ No es correcta.' : '✕ No es correcta. Prueba otra vez.';
+  $('fb').textContent = msg;
+  $('fb').style.color = changed && !state.revealed ? 'var(--muted)' : solved() ? 'var(--color-success)' : 'var(--color-danger)';
+  $('points').textContent = grading ? 'En corrección (calificado)' : (solved()?1:0) + '/1 punto (calificado)';
+  $('tries').textContent = `Intentos usados: ${state.tries} de ${MAX_TRIES} (número de ejemplo).`;
+  $('send').disabled = locked;
+  $('answer').hidden = !state.revealed;
+  $('hint').hidden = !state.hint;
+  $('show').hidden = state.sentAnswer === null || state.revealed || closed() || grading;
+  $('confirm').hidden = true;
+  let box = '';
+  if(closed()) box = alertBox('Esta pregunta cerró el viernes 18 de diciembre a las 23:59, hora de Chile.',
+    (state.sentAnswer !== null ? 'Tu última respuesta quedó registrada.' : 'No alcanzaste a enviar una respuesta.') + ' <span class="muted">Fecha de ejemplo.</span>',
+    act('result','Ver resultado') + act('next-unit','Siguiente'));
+  else if(grading) box = alertBox('Estamos corrigiendo. El puntaje aparecerá en Progreso.', 'Tu respuesta fue enviada.', act('next-unit','Siguiente unidad'), 'soft');
+  else if(lockedByTries && !solved() && !state.revealed) box = alertBox(`Usaste tus ${MAX_TRIES} intentos.`, 'Tu última respuesta quedó registrada.', act('result','Ver resultado') + act('next-unit','Siguiente'), 'soft');
+  $('p-alert').innerHTML = box + '<p class="note" id="cool-msg" role="status" hidden></p>';
+  if(Date.now() < cooldownUntil) paintCooldown();
+}
+function sendAnswer(){
+  const picked = document.querySelector('input[name=q]:checked');
+  if(!picked){ $('fb').textContent = 'Elige una alternativa antes de enviar.'; $('fb').style.color='var(--color-danger)'; return; }
+  state.answer = picked.value; save();
+  if(sendBlocked($('p-alert'), 'answer')) return;
+  if(sim === 'E-03'){
+    $('p-alert').innerHTML = alertBox('No pudimos enviar tu respuesta. Sigue marcada.',
+      state.sentAnswer !== null ? 'Tu puntaje anterior no cambió.' : 'No se usó ningún intento.', act('retry-answer','Reintentar'));
+    center($('p-alert'));
+    return;
+  }
+  state.sentAnswer = picked.value; state.tries++; save();
+  paintProblem(); renderList(); startCooldown();
+}
+function reveal(){ state.revealed = true; save(); paintProblem(); renderList(); }
+
+/* ---------- Publicaciones ---------- */
+function ownReply(t, r){
+  if(state.editing && state.editing.id === r.id) return editForm(false);
+  return `<div class="reply" id="item-${r.id}" tabindex="-1"><p class="muted">Tu respuesta</p><p class="user">${esc(r.text)}</p>
+    <div class="row">${act('edit-reply','Editar',`data-t="${t}" data-id="${r.id}"`,true)}${act('del-reply','Borrar',`data-t="${t}" data-id="${r.id}"`,true)}</div>
+    <div data-slot="${r.id}"></div></div>`;
+}
+const replyList = id => repliesOf(id).map(r => ownReply(id, r)).join('');
+function editForm(isPost){
+  const e = state.editing;
+  return `<form class="stack editf" data-editing="1" novalidate>
+    ${isPost?`<label class="field">Título<input data-edit="title" maxlength="120" value="${esc(e.title)}"></label>`:''}
+    <label class="field">Mensaje<textarea data-edit="text" data-count="edit-count" maxlength="2000">${esc(e.text)}</textarea></label>
+    <span class="muted" id="edit-count">${e.text.length} de 2000 caracteres</span>
+    <p class="warn">${PATIENT}</p>
+    <div class="error" role="alert"></div><div data-slot="edit"></div>
+    <div class="row"><button class="btn send-btn" type="submit" data-label="Guardar cambios">Guardar cambios</button>${act('edit-cancel','Cancelar','',true)}</div></form>`;
+}
+function reportControl(id){
+  return state.reported.includes(id)
+    ? '<p class="note">Marcada como reportada. Es un prototipo: no se envía a nadie.</p>'
+    : `<div data-slot="rep-${id}">${act('report','Reportar',`data-id="${id}"`,true)}</div>`;
+}
+function renderForum(){
+  const own = state.posts.map(p => ({id:p.id, title:p.title, meta:'Tu publicación', body:p.body, mine:true})).reverse();
+  const unit = {id:'u4', title:'¿Qué te gustaría aprender?', meta:'Pregunta de la unidad 4', body:'Cuenta qué esperas aprender en este curso.'};
+  const rest = [
+    {id:'p1', title:'Preséntate al curso', meta:'Publicación de ejemplo del equipo docente del Campus Oriente', body:'Cuenta en pocas líneas qué esperas aprender.'},
+    {id:'p2', title:'Dudas sobre la unidad 1', meta:'Publicación de ejemplo', body:'Aquí se reúnen las preguntas y respuestas de cada unidad.'}
+  ];
+  const empty = sim === 'C-11a';
+  const threads = empty ? own : [unit, ...own, ...rest];
+  let h = threads.map(t => {
+    if(t.mine && state.editing && state.editing.id === t.id) return `<div class="post">${editForm(true)}</div>`;
+    const key = 'r_' + t.id;
+    const form = state.replyTo === t.id
+      ? `<form class="stack replyf" data-id="${t.id}" novalidate>
+          <label class="field">Tu respuesta<textarea maxlength="2000" data-draft="${key}" data-count="c-${t.id}"></textarea></label>
+          <div class="under"><span class="muted" data-saved="${key}"></span><span class="muted" id="c-${t.id}"></span></div>
+          <p class="warn">${PATIENT}</p>
+          <div class="error" role="alert"></div><div data-slot="form-${t.id}"></div>
+          <div class="row"><button class="btn send-btn" type="submit" data-label="Publicar">Publicar</button>${act('reply-cancel','Cancelar',`data-id="${t.id}"`,true)}</div></form>`
+      : `<div class="row">${act('reply', state.drafts[key] ? 'Seguir mi borrador' : 'Responder', `data-id="${t.id}"`, true)}${t.mine
+          ? act('edit-post','Editar',`data-id="${t.id}"`,true) + act('del-post','Borrar',`data-id="${t.id}"`,true) : ''}</div>`;
+    return `<div class="post" id="item-${t.id}" tabindex="-1"><h3>${esc(t.title)}</h3><p class="muted">${t.meta}</p><p class="user">${esc(t.body)}</p>
+      ${!t.mine && t.id !== 'u4' ? reportControl(t.id) : ''}${replyList(t.id)}${t.mine?`<div data-slot="${t.id}"></div>`:''}${form}</div>`;
+  }).join('');
+  if(empty && !own.length) h = alertBox('Aún no hay publicaciones. Escribe la primera.', '', act('first-post','Escribir la primera'), 'soft');
+  $('forum').innerHTML = h;
+  fillDrafts($('forum'));
+}
+function renderU4(){
+  if(!$('u4-replies')) return;
+  $('u4-report').innerHTML = reportControl('u4ex');
+  $('u4-replies').innerHTML = replyList('u4');
+}
+const activeView = () => document.querySelector('.view.on');
+function refreshPosts(){ if(activeView().id === 'v-discusion') renderForum(); else renderU4(); renderList(); }
+function published(id){
+  toast('Publicado.');
+  startCooldown();
+  const el = activeView().querySelector('#item-' + id);
+  if(el){ el.classList.add('flash'); el.scrollIntoView({block:'center'}); el.focus({preventScroll:true}); }
+}
+function publishFail(slot, button){
+  slot.innerHTML = alertBox('No se publicó. Tu texto sigue en el cuadro.', '', act('retry-post','Reintentar') + act('copy','Copiar texto'));
+  center(slot);
+}
+function publish(form, id, key){
+  const area = form.querySelector('textarea'), err = form.querySelector('.error');
+  const slot = form.querySelector('[data-slot], #u4-alert');
+  const text = area.value.trim();
+  err.textContent = ''; slot.innerHTML = '';
+  if(!text){ err.textContent = 'Escribe algo antes de publicar.'; area.focus(); return; }
+  setDraft(key, area.value);
+  if(sendBlocked(slot, 'post')) return;
+  if(sim === 'E-04'){ publishFail(slot); return; }
+  const r = {id:'r'+(++state.seq), text};
+  state.replies[id] = [...repliesOf(id), r];
+  delete state.drafts[key];
+  if(id !== 'u4' || form.id !== 'u4-form') state.replyTo = null;
+  if(form.id === 'u4-form'){ form.reset(); count(area); savedNote(key); }
+  save(); refreshPosts(); published(r.id);
+}
+function toggleNew(open){
+  $('new-form').hidden = !open;
+  $('new-post').setAttribute('aria-expanded', String(open));
+  $('new-error').textContent = ''; $('new-alert').innerHTML = '';
+  if(open) $('new-title').focus();
+}
+function clearNew(){
+  $('new-form').reset(); delete state.drafts.new_title; delete state.drafts.new_body; save();
+  fillDrafts($('new-form')); toggleNew(false);
+}
+$('new-post').onclick = () => toggleNew($('new-form').hidden);
+$('new-cancel').onclick = () => {
+  if(!$('new-title').value.trim() && !$('new-body').value.trim()) return clearNew();
+  $('new-alert').innerHTML = `<div class="confirm stack"><p>¿Descartar lo que escribiste? No se puede recuperar.</p><div class="row">${act('new-discard','Descartar')}${act('keep','Seguir escribiendo','',true)}</div></div>`;
+};
+$('new-form').onsubmit = e => {
+  e.preventDefault();
+  const title = $('new-title').value.trim(), body = $('new-body').value.trim();
+  $('new-alert').innerHTML = '';
+  if(!title || !body){ $('new-error').textContent = !title ? 'Escribe un título antes de publicar.' : 'Escribe un mensaje antes de publicar.'; (!title?$('new-title'):$('new-body')).focus(); return; }
+  $('new-error').textContent = '';
+  if(sendBlocked($('new-alert'), 'post')) return;
+  if(sim === 'E-04'){ publishFail($('new-alert')); return; }
+  const p = {id:'n'+(++state.seq), title, body};
+  state.posts.push(p); clearNew(); renderForum(); published(p.id);
+};
+document.addEventListener('submit', e => {
+  const f = e.target;
+  if(f.id === 'new-form') return;
+  e.preventDefault();
+  if(f.id === 'u4-form') return publish(f, 'u4', 'u4');
+  if(f.classList.contains('replyf')) return publish(f, f.dataset.id, 'r_' + f.dataset.id);
+  if(f.dataset.editing){
+    const ed = state.editing, text = ed.text.trim(), err = f.querySelector('.error'), slot = f.querySelector('[data-slot]');
+    err.textContent = ''; slot.innerHTML = '';
+    if(!text || (ed.post && !ed.title.trim())){ err.textContent = !text ? 'Escribe un mensaje antes de guardar.' : 'Escribe un título antes de guardar.'; return; }
+    if(sendBlocked(slot, 'post')) return;
+    if(sim === 'E-04'){ publishFail(slot); return; }
+    if(ed.post){ const p = state.posts.find(x => x.id === ed.id); p.title = ed.title.trim(); p.body = text; }
+    else repliesOf(ed.thread).find(x => x.id === ed.id).text = text;
+    state.editing = null; save(); refreshPosts(); toast('Cambio guardado.'); startCooldown();
+  }
+});
+
+/* ---------- Sesión ---------- */
+let lastFocus = null;
+function openSession(what){
+  lastFocus = document.activeElement;
+  $('s-work').textContent = what === 'answer' ? 'Tu alternativa marcada ' + (stored ? 'quedó guardada en este navegador.' : 'sigue aquí mientras no recargues la página.') : 'Tu borrador ' + kept() + '.';
+  $('session').hidden = false; $('s-in').focus();
+}
+$('s-in').onclick = () => {
+  $('session').hidden = true; setSim(null, true);
+  toast('Ingreso simulado. Volviste donde estabas.');
+  if(lastFocus && lastFocus.isConnected) lastFocus.focus();
+};
+
+/* ---------- Unidad ---------- */
+function renderList(){
+  $('units').innerHTML = UNITS.map((u,n) => {
+    const done = isDone(n);
+    return `<li class="${done?'done':''}"><button data-n="${n}" aria-current="${n===state.i}">${ICONS[u.icon]}<span>${u.title}</span><span class="check" aria-label="${done?'Completada':''}">✓</span></button></li>`;
+  }).join('');
+  const total = doneCount();
+  $('pct').textContent = (total*25) + '%';
+  $('meter').style.width = (total*25) + '%';
+  const graded = state.sentAnswer !== null || state.revealed;
+  $('score').textContent = sim === 'E-08' && state.sentAnswer !== null ? 'En corrección' : graded ? (solved()?1:0) + ' / 1' : 'Sin rendir';
+  $('sub-done').textContent = total + ' de 4 completadas';
+  const all = total === UNITS.length;
+  $('start').textContent = all ? 'Repasar curso' : state.started ? 'Continuar: unidad ' + (state.i+1) : 'Comenzar curso';
+  $('start').setAttribute('href', '#unidad-' + (all ? 1 : state.i + 1));
+  const end = $('u-end');
+  end.hidden = state.i !== UNITS.length - 1 || sim === 'E-01';
+  end.innerHTML = end.hidden ? '' : `<p class="alert-t">${all ? 'Terminaste la subsección.' : 'Llegaste a la última unidad.'}</p>
+    ${all ? '' : `<p>Te ${UNITS.length-total===1?'falta 1 unidad':'faltan '+(UNITS.length-total)+' unidades'} por completar.</p>`}
+    <div class="row"><a class="btn" href="#progreso">Ver progreso</a><a href="#curso">Volver al curso</a></div>`;
+  $('marked').innerHTML = state.marked.length
+    ? [...state.marked].sort().map(n => `<a href="#unidad-${n+1}">★ ${UNITS[n].title}</a>`).join('')
+    : '<p class="muted">Aún no marcas páginas.</p>';
+}
+function paintDone(){
+  const b = $('done-btn'); if(!b) return;
+  const done = state.read.includes(state.i), video = state.i === 1;
+  b.textContent = done ? (video ? '✓ Video visto. Desmarcar' : '✓ Leída. Desmarcar') : (video ? 'Marcar video como visto' : 'Marcar como leída');
+  b.setAttribute('aria-pressed', String(done));
+}
+function renderMark(){
+  $('mark').textContent = state.marked.includes(state.i) ? '★ Página marcada' : '☆ Marcar esta página';
+  $('mark-msg').innerHTML = '';
+}
+function renderUnit(){
+  const u = UNITS[state.i];
+  $('u-title').textContent = u.title;
+  $('crumb').textContent = `Subsección 1.1 · Unidad ${state.i+1} de ${UNITS.length}`;
+  $('prev').disabled = state.i === 0;
+  $('next').disabled = state.i === UNITS.length - 1;
+  $('prev-end').disabled = $('prev').disabled;
+  $('next-end').disabled = $('next').disabled;
+  renderMark();
+  $('mark').hidden = sim === 'E-01';
+  if(sim === 'E-01'){
+    const hasDraft = Object.keys(state.drafts).length;
+    $('u-body').innerHTML = alertBox('No pudimos cargar esta unidad.', 'Tu avance no cambió.' + (hasDraft ? ` Tu borrador ${kept()}.` : ''),
+      act('retry','Reintentar') + '<a class="btn ghost" href="#curso">Volver al curso</a><a class="btn ghost" href="#ayuda">Pedir ayuda</a>');
+    renderList(); return;
+  }
+  $('u-body').innerHTML = u.body;
+  if($('done-btn')){
+    paintDone();
+    $('done-btn').onclick = () => {
+      state.read = state.read.includes(state.i) ? state.read.filter(n => n!==state.i) : [...state.read, state.i];
+      save(); paintDone(); renderList();
+    };
+  }
+  renderVideo();
+  if(state.i === 3){ fillDrafts($('u-body')); renderU4(); }
+  if(state.i === 2){
+    $('send').onclick = sendAnswer;
+    document.querySelectorAll('input[name=q]').forEach(r => r.onchange = () => { state.answer = r.value; save(); paintProblem(); renderList(); });
+    $('h').onclick = () => { state.hint = !state.hint; $('hint').hidden = !state.hint; save(); };
+    $('show').onclick = () => { if(solved()) reveal(); else { $('confirm').hidden = false; $('show-no').focus(); } };
+    $('show-yes').onclick = reveal;
+    $('show-no').onclick = () => { $('confirm').hidden = true; $('show').focus(); };
+    paintProblem();
+  }
+  renderList();
+}
+function visit(n){
+  if(n !== state.i){ videoNote = ''; transcriptOpen = false; }
+  state.i = n; state.started = true; save();
+  renderUnit();
+}
+
+/* ---------- Curso, fechas, progreso ---------- */
+function renderCourse(){
+  const empty = sim === 'C-11b';
+  $('course-body').hidden = empty;
+  $('course-empty').innerHTML = empty ? alertBox('Contenido disponible pronto.', 'Todavía no hay unidades publicadas en este curso.', '<a class="btn ghost" href="#ayuda">Pedir ayuda</a>', 'soft') : '';
+  renderList();
+}
+function renderDates(){
+  const soon = sim === 'C-04', done = closed();
+  const due = done ? 'Cerró el viernes 18 de diciembre a las 23:59, hora de Chile' : soon ? 'Cierra hoy a las 23:59, hora de Chile' : 'Cierra viernes 15 de enero a las 23:59, hora de Chile';
+  const st = done ? ['Cerrado','closed'] : soon ? ['Vence pronto','soon'] : ['Abierta','open'];
+  const pill = `<span class="pill ${st[1]}">${st[0]}</span>`;
+  $('dates-body').innerHTML = `<tr><td>Inicio del curso</td><td>Lunes 7 de diciembre</td><td>Comenzó</td></tr>
+    <tr><td>Entrega de la evaluación</td><td>${due}</td><td>${pill}</td></tr>
+    <tr><td>Cierre del curso</td><td>Cierra viernes 29 de enero a las 23:59, hora de Chile</td><td><span class="pill open">Abierto</span></td></tr>`;
+  $('due-state').innerHTML = pill;
+  $('due-card').innerHTML = `Entrega de la evaluación: ${due.charAt(0).toLowerCase() + due.slice(1)}. ${pill} <br>Fecha de ejemplo.`;
+}
+function renderProgressAlert(){
+  $('prog-alert').innerHTML = sim === 'E-12' ? alertBox('No pudimos actualizar tu avance.', 'El porcentaje de abajo puede estar desactualizado. Lo que hiciste no se borró.', act('retry','Reintentar')) : '';
+}
+
+/* ---------- Casos (solo del prototipo) ---------- */
+const CASES = [
+  ['Video', [
+    ['V-01','P0','El video no existe o está dañado','unidad-2'],
+    ['V-02','P0','El video tarda demasiado','unidad-2'],
+    ['V-03','P1','El navegador no puede reproducirlo','unidad-2'],
+    ['V-04','P1','La red bloquea el sitio del video','unidad-2'],
+    ['V-05','P1','El video no tiene subtítulos','unidad-2']]],
+  ['Envíos y conexión', [
+    ['E-02','P0','Se cae la conexión','unidad-4','Escribe y publica para ver que tu texto se queda.'],
+    ['E-03','P0','La respuesta no se envía','unidad-3','Marca una alternativa y toca Enviar.'],
+    ['E-04','P0','La publicación no se envía','unidad-4','Escribe algo y toca Publicar.'],
+    ['E-05','P0','La sesión venció','unidad-4','Escribe algo y toca Publicar.'],
+    ['E-07','P1','Dos envíos muy seguidos','unidad-3','Envía una respuesta: el botón hace la cuenta atrás.'],
+    ['E-08','P1','La corrección sigue en curso','unidad-3','Envía una respuesta.'],
+    ['E-13','P2','La marca de página no se guarda','unidad-1','Toca «Marcar esta página».']]],
+  ['Curso y acceso', [
+    ['E-01','P0','La unidad no carga','unidad-1'],
+    ['E-06','P0','La pregunta se cerró por plazo','unidad-3'],
+    ['E-09a','P1','El curso no ha comenzado','curso'],
+    ['E-09b','P1','No estás inscrito','curso'],
+    ['E-09c','P1','El curso terminó','curso'],
+    ['E-10','P1','La dirección no existe','pagina-que-no-existe'],
+    ['E-12','P1','El avance no se actualiza','progreso'],
+    ['C-04','P1','Un plazo está por vencer','fechas'],
+    ['C-11a','P1','El foro está vacío','discusion'],
+    ['C-11b','P1','El curso no tiene contenido','curso']]]
+];
+const ALL = CASES.flatMap(g => g[1]);
+const caseOf = id => ALL.find(c => c[0] === id);
+const shortId = id => id.replace(/[abc]$/, '');
+$('cases').innerHTML = CASES.map(([name, list]) => `<div class="card stack"><h2>${name}</h2><ul class="caselist">${list.map(c =>
+  `<li><span class="cid">${shortId(c[0])} · ${c[1]}</span><span class="cname">${c[2]}</span>${act('sim','Probar',`data-id="${c[0]}" aria-label="Probar: ${c[2]}"`)}</li>`).join('')}</ul></div>`).join('');
+function paintSim(){
+  const bar = $('simbar'), c = sim && caseOf(sim);
+  bar.hidden = !c;
+  if(c) $('sim-text').innerHTML = `<strong>Simulando ${shortId(c[0])}:</strong> ${c[2]}.${c[4] ? ' ' + c[4] : ''}`;
+  document.body.style.paddingBottom = c ? bar.offsetHeight + 'px' : '0px';
+  $('netbar').hidden = !offline();
+}
+function setSim(id, quiet){
+  const had = sim;
+  sim = id; videoNote = ''; transcriptOpen = false; cooldownUntil = 0; clearInterval(cooldownTimer);
+  $('session').hidden = true;
+  if(quiet){ paintSim(); if(had) document.querySelectorAll('[data-slot] .alert, #u4-alert .alert, #new-alert .alert').forEach(a => a.remove()); return; }
+  paintSim(); route();
+}
+$('sim-off').onclick = () => setSim(null);
+function retry(){
+  if(loading) return;
+  const view = activeView(), slot = sim && sim.startsWith('V-') ? $('video-slot') : sim === 'E-01' ? $('u-body') : $('prog-alert');
+  slot.innerHTML = '<p class="loading" role="status"><span class="spin" aria-hidden="true"></span> Cargando…</p>';
+  loading = setTimeout(() => { loading = null; setSim(null); toast('Listo, ya cargó.'); }, 900);
+}
+
+/* ---------- Botones de los mensajes ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const a = b.dataset.act, id = b.dataset.id, t = b.dataset.t;
+  if(a === 'sim'){
+    const c = caseOf(id);
+    sim = id; setSim(id, true);
+    if(location.hash === '#' + c[3]) route(); else location.hash = c[3];
+    // lleva la vista a lo que cambió, para que no quede tapado por la barra
+    setTimeout(() => {
+      const el = activeView().querySelector('.video-fail, .alert') || (activeView().id === 'v-unidad' ? $('u-body') : null);
+      if(el) center(el);
+    }, 60);
+  }
+  else if(a === 'retry') retry();
+  else if(a === 'retry-net'){
+    if(navigator.onLine === false){ toast('Sigues sin conexión.'); return; }
+    realOffline = false; setSim(null, true); toast('Volvió la conexión. Ya puedes enviar.');
+    if(activeView().id === 'v-unidad' && state.i === 2) paintProblem();
+  }
+  else if(a === 'retry-answer'){ setSim(null, true); sendAnswer(); }
+  else if(a === 'retry-post'){ const f = b.closest('form'); setSim(null, true); f.requestSubmit(); }
+  else if(a === 'copy'){
+    const area = b.closest('form').querySelector('textarea');
+    const fail = () => { area.focus(); area.select(); toast('No se pudo copiar solo. El texto quedó seleccionado.'); };
+    try { navigator.clipboard.writeText(area.value).then(() => toast('Texto copiado.'), fail); } catch(err){ fail(); }
+  }
+  else if(a === 'transcript'){ transcriptOpen = !transcriptOpen; renderVideo(); $('video-slot').querySelector('[data-act=transcript]').focus(); }
+  else if(a === 'tell'){ videoNote = 'Es un prototipo: el aviso no se envía. En la versión real llegaría al equipo docente.'; renderVideo(); }
+  else if(a === 'ask-subs'){ videoNote = 'Es un prototipo: el pedido no se envía. En la versión real llegaría al equipo docente.'; renderVideo(); }
+  else if(a === 'download'){ videoNote = 'Es un prototipo: no hay un archivo de video para descargar.'; renderVideo(); }
+  else if(a === 'result') location.hash = 'progreso';
+  else if(a === 'next-unit') goUnit(state.i + 1, 'unit');
+  else if(a === 'reply'){ state.replyTo = id; save(); renderForum(); $('forum').querySelector('.replyf textarea').focus(); }
+  else if(a === 'reply-cancel'){
+    const form = b.closest('form');
+    const drop = () => { delete state.drafts['r_'+id]; state.replyTo = null; save(); renderForum(); };
+    if(!form.querySelector('textarea').value.trim()) return drop();
+    form.querySelector('[data-slot]').innerHTML = `<div class="confirm stack"><p>¿Descartar lo que escribiste? No se puede recuperar.</p><div class="row">${act('reply-discard','Descartar',`data-id="${id}"`)}${act('keep','Seguir escribiendo','',true)}</div></div>`;
+  }
+  else if(a === 'reply-discard'){ delete state.drafts['r_'+id]; state.replyTo = null; save(); renderForum(); }
+  else if(a === 'new-discard') clearNew();
+  else if(a === 'keep') b.closest('.confirm').remove();
+  else if(a === 'first-post') toggleNew(true);
+  else if(a === 'edit-post'){ const p = state.posts.find(x => x.id === id); state.editing = {post:true, id, title:p.title, text:p.body}; save(); renderForum(); }
+  else if(a === 'edit-reply'){ state.editing = {post:false, id, thread:t, title:'', text:repliesOf(t).find(x => x.id === id).text}; save(); refreshPosts(); }
+  else if(a === 'edit-cancel'){ state.editing = null; save(); refreshPosts(); }
+  else if(a === 'del-post' || a === 'del-reply'){
+    const post = a === 'del-post';
+    const slot = activeView().querySelector(`[data-slot="${id}"]`);
+    slot.innerHTML = `<div class="confirm stack" role="group"><p>¿Borrar tu ${post?'publicación':'respuesta'}${post && repliesOf(id).length?' y sus respuestas':''}? No se puede deshacer.</p><div class="row">${act(post?'del-post-yes':'del-reply-yes','Sí, borrar',`data-id="${id}" data-t="${t||''}"`)}${act('keep','Cancelar','',true)}</div></div>`;
+  }
+  else if(a === 'del-post-yes'){ state.posts = state.posts.filter(x => x.id !== id); delete state.replies[id]; delete state.drafts['r_'+id]; save(); refreshPosts(); toast('Publicación borrada.'); }
+  else if(a === 'del-reply-yes'){ state.replies[t] = repliesOf(t).filter(x => x.id !== id); save(); refreshPosts(); toast('Respuesta borrada.'); }
+  else if(a === 'report'){
+    b.closest('[data-slot]').innerHTML = `<div class="confirm stack" role="group"><p>¿Reportar esta publicación por datos de un paciente u otro problema?</p><div class="row">${act('report-yes','Sí, reportar',`data-id="${id}"`)}${act('report-no','Cancelar','',true)}</div></div>`;
+  }
+  else if(a === 'report-yes'){ state.reported.push(id); save(); refreshPosts(); }
+  else if(a === 'report-no') refreshPosts();
+  else if(a === 'retry-mark'){ setSim(null, true); $('mark').click(); }
+  else if(a === 'courses') $('block-note').textContent = 'Es un prototipo con un solo curso: no hay una lista a la cual volver.';
+  else if(a === 'reset') $('reset-confirm').hidden = false;
+  else if(a === 'reset-no') $('reset-confirm').hidden = true;
+  else if(a === 'reset-yes'){
+    try { localStorage.removeItem(KEY); } catch(err){}
+    state = fresh(); clearNew(); $('reset-confirm').hidden = true; setSim(null); toast('Listo. El prototipo quedó como al inicio.');
+  }
+});
+
+/* ---------- Navegación ---------- */
+const NAMES = ['curso','unidad','progreso','fechas','discusion','documentos','componentes','identidad','alcance','casos','ayuda'];
+const COURSE = ['curso','unidad','progreso','fechas','discusion','documentos'];
+const BLOCK = {
+  'E-09a': ['Este curso abre el lunes 1 de marzo de 2027.', 'Cuando abra podrás entrar desde aquí. Fecha de ejemplo.'],
+  'E-09b': ['No estás inscrito en este curso.', 'Si crees que es un error, pide ayuda.'],
+  'E-09c': ['Este curso terminó el viernes 18 de diciembre.', 'Tu avance no cambió. Fecha de ejemplo.']
+};
+let scrollMode = null;
+const narrow = window.matchMedia ? window.matchMedia('(max-width:820px)') : {matches:false};
+const toUnitTop = () => $('u-title').closest('article').scrollIntoView({block:'start'});
+function goUnit(n, mode){
+  const h = '#unidad-' + (n+1);
+  scrollMode = mode || null;
+  if(location.hash === h) route(); else location.hash = h;
+}
+function route(){
+  const hash = location.hash.slice(1);
+  const unit = /^unidad-([1-4])$/.exec(hash);
+  let name = unit ? 'unidad' : hash === '' ? 'curso' : NAMES.includes(hash) ? hash : 'nada';
+  if(BLOCK[sim] && COURSE.includes(name)){
+    $('block').innerHTML = alertBox(BLOCK[sim][0], BLOCK[sim][1], act('courses','Volver a mis cursos') + '<a class="btn ghost" href="#ayuda">Pedir ayuda</a>') + '<p class="note" id="block-note" role="status"></p>';
+  }
+  const show = BLOCK[sim] && COURSE.includes(name) ? 'bloqueo' : name;
+  [...NAMES,'nada','bloqueo'].forEach(n => $('v-'+n).classList.toggle('on', n===show));
+  document.querySelectorAll('nav.tabs a').forEach(a => {
+    if(a.getAttribute('href') === '#'+name) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
+  });
+  if(show === 'unidad'){
+    visit(unit ? +unit[1] - 1 : state.i);
+    if(!unit){ try { history.replaceState(null, '', '#unidad-' + (state.i+1)); } catch(err){} }
+  }
+  if(show === 'discusion') renderForum();
+  if(show === 'curso') renderCourse();
+  renderDates(); renderProgressAlert(); renderList(); paintSim();
+  if(scrollMode === 'unit') toUnitTop(); else if(scrollMode !== 'keep') window.scrollTo(0,0);
+  scrollMode = null;
+}
+$('units').onclick = e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(narrow.matches) setMenu(false);
+  goUnit(+b.dataset.n, narrow.matches ? 'unit' : 'keep');
+};
+$('prev-end').onclick = () => goUnit(state.i - 1, 'unit');
+$('next-end').onclick = () => goUnit(state.i + 1, 'unit');
+$('prev').onclick = () => goUnit(state.i - 1, 'keep');
+$('next').onclick = () => goUnit(state.i + 1, 'keep');
+$('mark').onclick = () => {
+  if(sim === 'E-13'){ $('mark-msg').innerHTML = alertBox('No se pudo marcar la página.', 'Tu avance no cambió.', act('retry-mark','Reintentar')); return; }
+  state.marked = state.marked.includes(state.i) ? state.marked.filter(n => n!==state.i) : [...state.marked, state.i];
+  save(); renderMark(); renderList();
+};
+function setMenu(open){
+  $('layout').classList.toggle('closed', !open);
+  $('toggle').setAttribute('aria-expanded', String(open));
+}
+$('toggle').onclick = () => setMenu($('layout').classList.contains('closed'));
+setMenu(!narrow.matches);
+if(narrow.addEventListener) narrow.addEventListener('change', () => setMenu(!narrow.matches));
+window.addEventListener('hashchange', route);
+window.addEventListener('offline', () => { realOffline = true; paintSim(); });
+window.addEventListener('online', () => { realOffline = false; paintSim(); });
+
+function start(data){
+  if(data && data.read) state = migrate(data);
+  else {
+    try { const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.read) state = migrate(s); } catch(err){}
+  }
+  save();
+  fillDrafts($('new-form'));
+  if(state.drafts.new_title || state.drafts.new_body){ $('new-form').hidden = false; $('new-post').setAttribute('aria-expanded','true'); }
+  renderUnit(); route();
+}
+window.claude?.hot?.snapshot(() => state);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
+</script>
+</body>
+</html>
