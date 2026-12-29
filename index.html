@@ -296,6 +296,51 @@ article,.card,details.sec,.post{min-width:0}
   .helpbtn{padding:8px 12px}
   .simbar{font-size:13px;padding:8px 12px;gap:8px}
 }
+
+/* Cursos: panel del estudiante y catálogo */
+nav.tabs a.back{border-right:1px solid rgba(255,255,255,.35);margin-right:6px}
+.brand a{display:block}
+.dash{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.filters{display:flex;flex-wrap:wrap;gap:16px 40px}
+.filters fieldset{margin:0;gap:4px}
+.filters legend{font-weight:700;margin-bottom:6px}
+.filters label{display:flex;gap:8px;align-items:center;min-height:32px;cursor:pointer}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--color-primary);background:#fff;color:var(--color-primary);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}
+.ccard{display:grid;grid-template-columns:230px minmax(0,1fr);background:var(--surface);border:1px solid var(--line)}
+.thumb{background:linear-gradient(135deg,var(--med-azul),var(--med-celeste));color:#fff;display:grid;place-items:center;min-height:130px;font:700 14px var(--font-head);text-transform:uppercase;letter-spacing:.04em;padding:12px;text-align:center}
+.cbody{padding:14px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.cbody h2{font-size:19px}
+.cbody h2 a{text-decoration:none}
+.chead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.cmenu{position:relative;flex:none}
+.cmenu>summary{list-style:none;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;font-size:22px;font-weight:700;color:var(--color-primary);margin:-10px -10px 0 0}
+.cmenu>summary::-webkit-details-marker{display:none}
+.cmenu>div{position:absolute;right:0;top:36px;z-index:10;background:#fff;border:1px solid var(--line);box-shadow:0 8px 24px rgba(20,32,46,.18);min-width:210px;display:flex;flex-direction:column}
+.cmenu button{background:none;border:0;text-align:left;padding:12px 14px}
+.cmenu button:hover{background:var(--color-primary-soft)}
+.cactions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:auto}
+.cbanner{grid-column:1/-1;border-top:1px solid var(--line);background:var(--color-primary-soft);padding:10px 18px;font-size:14px}
+.cconfirm{grid-column:1/-1;margin:0 14px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.tcard{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text)}
+.tcard:hover{border-color:var(--color-primary)}
+.tcard .thumb{min-height:140px}
+.tcard div.tbody{padding:14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tcard b{color:var(--med-azul);font:700 18px var(--font-head)}
+.org{align-self:flex-start;background:#ECECEC;font-size:12px;font-weight:700;padding:1px 8px}
+.tcard .muted:last-child{margin-top:auto;padding-top:6px;border-top:1px solid var(--line)}
+.search{display:flex;gap:12px 20px;flex-wrap:wrap;align-items:flex-end}
+.search .field{flex:1;min-width:220px;max-width:480px}
+.search select{font:inherit;font-size:16px;font-weight:400;border:1px solid #8A939E;padding:8px 10px;background:#fff;color:var(--text)}
+@media (max-width:820px){
+  .dash{grid-template-columns:minmax(0,1fr)}
+  .ccard{grid-template-columns:minmax(0,1fr)}
+  .thumb{min-height:110px}
+  .filters label{min-height:44px}
+  .chip{min-height:44px}
+  .cactions .btn{flex:1;text-align:center}
+}
 </style>
 </head>
 <body>
@@ -303,14 +348,21 @@ article,.card,details.sec,.post{min-width:0}
 <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <header>
   <div class="wrap bar">
-    <div class="brand"><img class="logo" src="logo-facultad-medicina.png" alt="Facultad de Medicina, Universidad de Chile" width="238" height="110"></div>
+    <div class="brand"><a href="#cursos"><img class="logo" src="logo-facultad-medicina.png" alt="Facultad de Medicina, Universidad de Chile. Ir a mis cursos" width="238" height="110"></a></div>
     <div class="course-id"><strong>Campus Oriente</strong></div>
     <a class="helpbtn" href="#ayuda">Ayuda</a>
     <span class="who">Vista de estudiante</span>
   </div>
 </header>
-<nav class="tabs" aria-label="Secciones del curso">
+<nav class="tabs" id="site-nav" aria-label="Cursos">
   <div class="wrap">
+    <a href="#cursos">Cursos</a>
+    <a href="#explorar">Explorar cursos</a>
+  </div>
+</nav>
+<nav class="tabs" id="course-nav" aria-label="Secciones del curso" hidden>
+  <div class="wrap">
+    <a class="back" href="#cursos">‹ Cursos</a>
     <a href="#curso">Curso</a>
     <a href="#unidad">Unidad</a>
     <a href="#progreso">Progreso</a>
@@ -323,6 +375,51 @@ article,.card,details.sec,.post{min-width:0}
 <div class="netbar" id="netbar" role="alert" hidden><span>Estás sin conexión. Vuelve a enviar cuando regrese.</span><button type="button" data-act="retry-net">Reintentar</button></div>
 
 <main class="wrap">
+
+<section class="view" id="v-cursos">
+  <div class="dash">
+    <div class="stack">
+      <div class="row between">
+        <h1>Mis cursos</h1>
+        <button class="btn ghost" type="button" id="refine" aria-expanded="false" aria-controls="refine-panel">Filtrar</button>
+      </div>
+      <div class="card filters" id="refine-panel" hidden>
+        <fieldset><legend>Estado del curso</legend>
+          <label><input type="checkbox" name="status" value="progress"> En curso</label>
+          <label><input type="checkbox" name="status" value="new"> Sin comenzar</label>
+          <label><input type="checkbox" name="status" value="done"> Terminados</label>
+        </fieldset>
+        <fieldset><legend>Ordenar</legend>
+          <label><input type="radio" name="sort" value="recent" checked> Última inscripción</label>
+          <label><input type="radio" name="sort" value="title"> Título (A-Z)</label>
+        </fieldset>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="stack" id="my-courses"></div>
+    </div>
+    <aside class="card stack">
+      <h3>¿Buscas un nuevo desafío?</h3>
+      <a class="btn ghost" href="#explorar">Buscar un curso →</a>
+      <p class="muted">Cursos de ejemplo. Solo «Nombre del curso» tiene contenido.</p>
+    </aside>
+  </div>
+</section>
+
+<section class="view" id="v-explorar">
+  <div class="stack">
+    <h1 class="tit"><span>Explorar cursos</span></h1>
+    <div class="search">
+      <label class="field">Buscar un curso<input type="search" id="q-course" placeholder="Nombre o código"></label>
+      <label class="field" style="flex:0 0 auto;min-width:160px">Idioma<select id="q-lang"><option value="">Todos</option><option>Español</option><option>Inglés</option></select></label>
+    </div>
+    <p class="muted" id="found" role="status"></p>
+    <div class="grid" id="catalog"></div>
+  </div>
+</section>
+
+<section class="view" id="v-sobre">
+  <div class="stack" id="about"></div>
+</section>
 
 <section class="view" id="v-curso">
   <div class="two">
@@ -583,6 +680,12 @@ article,.card,details.sec,.post{min-width:0}
       <p><strong>Distinto en la versión real:</strong> la discusión de una unidad se abre en un panel al costado y el menú de unidades ocupa toda la pantalla en el teléfono.</p>
     </div>
     <div class="card stack">
+      <h2>La lista de cursos</h2>
+      <p><strong>Entrada usada:</strong> «Mis cursos», el panel del estudiante de Open edX: tarjetas con «Continuar», «Comenzar curso» o «Ver curso», filtrar, ordenar y menú de cada curso.</p>
+      <p><strong>Explorar cursos:</strong> sigue el catálogo público nuevo, que en Verawood hay que instalar y activar. El panel y el catálogo reales traen además filtros que aquí no se muestran.</p>
+      <p><strong>Solo del prototipo:</strong> los cursos, fechas e imágenes son de ejemplo, y la inscripción queda en este navegador.</p>
+    </div>
+    <div class="card stack">
       <h2>Solo del prototipo</h2>
       <p>Marcar como leída o visto, la confirmación al mostrar la respuesta y la pérdida del punto, completar la unidad 4 al publicar, el contador de unidades y la pestaña Unidad.</p>
       <p>El contenido es de ejemplo y el video es simulado. Tu avance, tus borradores y lo que publiques quedan solo en este navegador.</p>
@@ -708,7 +811,8 @@ const UNITS = [
 /* ---------- Estado y guardado ---------- */
 const KEY = 'campus-oriente-proto';
 const fresh = () => ({v:2, i:0, started:false, read:[], marked:[], answer:null, sentAnswer:null, tries:0, revealed:false, hint:false,
-  posts:[], replies:{}, drafts:{}, reported:[], replyTo:null, editing:null, seq:0});
+  posts:[], replies:{}, drafts:{}, reported:[], replyTo:null, editing:null, seq:0,
+  enrolled:[], dropped:[], mailOff:[]});
 let state = fresh();
 let stored = false;      // true solo si el navegador de verdad guardó
 let sim = null;          // caso que se está simulando (solo prototipo)
@@ -1113,6 +1217,76 @@ function visit(n){
   renderUnit();
 }
 
+/* ---------- Cursos (ejemplos; no son cursos reales de la Facultad) ---------- */
+const CATALOG = [
+  {id:1, name:'Nombre del curso', num:'EJ-101', lang:'Español', mine:true, when:'Termina el 29 de enero', start:'7 de diciembre', order:4},
+  {id:2, name:'Curso de ejemplo 2', num:'EJ-102', lang:'Español', mine:true, status:'progress', when:'Termina el 26 de febrero', start:'16 de noviembre', order:3},
+  {id:3, name:'Curso de ejemplo 3', num:'EJ-103', lang:'Español', mine:true, status:'new', soon:true, when:'Comienza el 1 de marzo', start:'1 de marzo', order:2},
+  {id:4, name:'Curso de ejemplo 4', num:'EJ-104', lang:'Español', mine:true, status:'done', when:'Terminó el 18 de diciembre', start:'5 de octubre', order:1},
+  {id:5, name:'Curso de ejemplo 5', num:'EJ-105', lang:'Español', when:'Comienza el 8 de marzo', start:'8 de marzo'},
+  {id:6, name:'Curso de ejemplo 6', num:'EJ-106', lang:'Inglés', when:'Comienza el 8 de marzo', start:'8 de marzo'},
+  {id:7, name:'Curso de ejemplo 7', num:'EJ-107', lang:'Español', when:'Comienza el 5 de abril', start:'5 de abril'},
+  {id:8, name:'Curso de ejemplo 8', num:'EJ-108', lang:'Español', when:'Comienza el 3 de mayo', start:'3 de mayo'}
+];
+const ORG = 'Campus Oriente';
+const thumb = c => `<div class="thumb" aria-hidden="true">Imagen del curso<br>${c.num}</div>`;
+const isMine = c => !state.dropped.includes(c.id) && (c.mine || state.enrolled.includes(c.id));
+const statusOf = c => c.id === 1 ? (state.started ? 'progress' : 'new') : c.status || 'new';
+const STATUS = {progress:'En curso', new:'Sin comenzar', done:'Terminados'};
+const picked = () => [...document.querySelectorAll('input[name=status]:checked')].map(i => i.value);
+const startsLater = c => c.when.startsWith('Comienza');
+function courseButton(c){
+  if(c.status === 'done') return `<a class="btn" href="#sobre-${c.id}">Ver curso</a>`;
+  if(startsLater(c)) return '<button class="btn" type="button" disabled>Comenzar curso</button>';
+  if(c.id === 1) return state.started ? `<a class="btn" href="#unidad-${state.i+1}">Continuar</a>` : '<a class="btn" href="#curso">Comenzar curso</a>';
+  return `<a class="btn" href="#sobre-${c.id}">${statusOf(c) === 'progress' ? 'Continuar' : 'Comenzar curso'}</a>`;
+}
+const recency = c => state.enrolled.includes(c.id) ? 100 + state.enrolled.indexOf(c.id) : c.order || 0;
+function renderMyCourses(){
+  const filters = picked();
+  const byTitle = document.querySelector('input[name=sort]:checked').value === 'title';
+  const all = CATALOG.filter(isMine);
+  // como en Open edX: los filtros marcados se suman (el curso debe cumplirlos todos)
+  const list = all.filter(c => filters.every(f => statusOf(c) === f))
+    .sort((a,b) => byTitle ? a.name.localeCompare(b.name,'es') : recency(b) - recency(a));
+  $('chips').innerHTML = filters.length ? filters.map(f => `<button type="button" class="chip" data-act="chip" data-id="${f}" aria-label="Quitar filtro ${STATUS[f]}">${STATUS[f]} ×</button>`).join('') + act('chips-clear','Borrar todo','',true) : '';
+  $('my-courses').innerHTML = list.map(c => `<article class="ccard">${thumb(c)}<div class="cbody">
+      <div class="chead"><h2><a href="${c.id === 1 ? '#curso' : '#sobre-'+c.id}">${c.name}</a></h2>
+      <details class="cmenu"><summary aria-label="Acciones de ${c.name}">⋮</summary><div>
+        <button type="button" data-act="drop" data-id="${c.id}">Anular inscripción</button>
+        <button type="button" data-act="mail" data-id="${c.id}">${state.mailOff.includes(c.id) ? 'Activar correos del curso' : 'Silenciar correos del curso'}</button>
+      </div></details></div>
+      <p class="muted">${ORG} • ${c.num} • ${c.when}</p>
+      <div class="cactions">${courseButton(c)}</div></div>
+      ${startsLater(c) ? `<div class="cbanner">Todavía no puedes entrar: el curso comienza el ${c.start}.</div>` : ''}
+      <div class="cconfirm" data-drop="${c.id}"></div></article>`).join('')
+    || (all.length ? '<p class="muted">Ningún curso cumple esos filtros.</p>'
+      : '<div class="card stack"><p>Todavía no tienes cursos.</p><div><a class="btn" href="#explorar">Explorar cursos</a></div></div>');
+}
+function renderCatalog(){
+  const q = $('q-course').value.trim().toLowerCase(), lang = $('q-lang').value;
+  const list = CATALOG.filter(c => (!lang || c.lang === lang) && (c.name + ' ' + c.num).toLowerCase().includes(q));
+  $('found').textContent = list.length ? list.length + (list.length === 1 ? ' curso' : ' cursos') : 'No encontramos cursos con esa búsqueda.';
+  $('catalog').innerHTML = list.map(c => `<a class="tcard" href="#sobre-${c.id}">${thumb(c)}<div class="tbody"><b>${c.name}</b><span>${c.num}</span><span class="org">${ORG}</span><span class="muted">Comienza: ${c.start}</span></div></a>`).join('');
+}
+function renderAbout(id){
+  const c = CATALOG.find(x => x.id === id), mine = isMine(c);
+  $('about').innerHTML = `<h1 class="tit"><span>${c.name}</span></h1>
+    <p class="muted">${ORG} • ${c.num} • ${c.lang} • ${c.when}</p>
+    <p>Texto de ejemplo: aquí va la descripción del curso, sus objetivos y a quién está dirigido.</p>
+    ${c.id === 1 ? '' : '<p class="note">En este prototipo solo «Nombre del curso» tiene unidades.</p>'}
+    <div class="row">${mine ? (c.id === 1 ? '<a class="btn" href="#curso">Ver curso</a>' : '<span class="pill open">Ya tienes la inscripción</span>') : `<button class="btn" type="button" data-act="enroll" data-id="${c.id}">Inscribirme</button>`}
+    <a class="btn ghost" href="#explorar">Volver a explorar</a><a href="#cursos">Ir a mis cursos</a></div>`;
+}
+$('refine').onclick = () => {
+  const panel = $('refine-panel'); panel.hidden = !panel.hidden;
+  $('refine').setAttribute('aria-expanded', String(!panel.hidden));
+};
+$('refine-panel').onchange = renderMyCourses;
+document.addEventListener('click', e => document.querySelectorAll('.cmenu[open]').forEach(m => { if(!m.contains(e.target)) m.open = false; }));
+$('q-course').oninput = renderCatalog;
+$('q-lang').onchange = renderCatalog;
+
 /* ---------- Curso, fechas, progreso ---------- */
 function renderCourse(){
   const empty = sim === 'C-11b';
@@ -1250,7 +1424,16 @@ document.addEventListener('click', e => {
   else if(a === 'report-yes'){ state.reported.push(id); save(); refreshPosts(); }
   else if(a === 'report-no') refreshPosts();
   else if(a === 'retry-mark'){ setSim(null, true); $('mark').click(); }
-  else if(a === 'courses') $('block-note').textContent = 'Es un prototipo con un solo curso: no hay una lista a la cual volver.';
+  else if(a === 'courses') location.hash = 'cursos';
+  else if(a === 'chip'){ document.querySelector(`input[name=status][value="${id}"]`).checked = false; renderMyCourses(); }
+  else if(a === 'chips-clear'){ document.querySelectorAll('input[name=status]').forEach(i => i.checked = false); renderMyCourses(); }
+  else if(a === 'mail'){ const n = +id, off = state.mailOff.includes(n); state.mailOff = off ? state.mailOff.filter(x => x !== n) : [...state.mailOff, n]; save(); renderMyCourses(); toast(off ? 'Correos del curso activados.' : 'Correos del curso silenciados.'); }
+  else if(a === 'drop'){
+    b.closest('details').open = false;
+    document.querySelector(`[data-drop="${id}"]`).innerHTML = `<div class="confirm stack" role="group"><p>¿Anular tu inscripción en este curso? Lo encontrarás de nuevo en «Explorar cursos».</p><div class="row">${act('drop-yes','Sí, anular',`data-id="${id}"`)}${act('keep','Cancelar','',true)}</div></div>`;
+  }
+  else if(a === 'drop-yes'){ const n = +id; state.dropped = [...state.dropped, n]; state.enrolled = state.enrolled.filter(x => x !== n); save(); renderMyCourses(); toast('Inscripción anulada.'); }
+  else if(a === 'enroll'){ const n = +id; state.dropped = state.dropped.filter(x => x !== n); state.enrolled = [...state.enrolled.filter(x => x !== n), n]; save(); location.hash = 'cursos'; toast('Listo, ya está en tus cursos.'); }
   else if(a === 'reset') $('reset-confirm').hidden = false;
   else if(a === 'reset-no') $('reset-confirm').hidden = true;
   else if(a === 'reset-yes'){
@@ -1260,7 +1443,7 @@ document.addEventListener('click', e => {
 });
 
 /* ---------- Navegación ---------- */
-const NAMES = ['curso','unidad','progreso','fechas','discusion','documentos','componentes','identidad','alcance','casos','ayuda'];
+const NAMES = ['cursos','explorar','sobre','curso','unidad','progreso','fechas','discusion','documentos','componentes','identidad','alcance','casos','ayuda'];
 const COURSE = ['curso','unidad','progreso','fechas','discusion','documentos'];
 const BLOCK = {
   'E-09a': ['Este curso abre el lunes 1 de marzo de 2027.', 'Cuando abra podrás entrar desde aquí. Fecha de ejemplo.'],
@@ -1278,7 +1461,8 @@ function goUnit(n, mode){
 function route(){
   const hash = location.hash.slice(1);
   const unit = /^unidad-([1-4])$/.exec(hash);
-  let name = unit ? 'unidad' : hash === '' ? 'curso' : NAMES.includes(hash) ? hash : 'nada';
+  const about = /^sobre-([1-8])$/.exec(hash);
+  let name = unit ? 'unidad' : about ? 'sobre' : hash === '' ? 'cursos' : hash !== 'sobre' && NAMES.includes(hash) ? hash : 'nada';
   if(BLOCK[sim] && COURSE.includes(name)){
     $('block').innerHTML = alertBox(BLOCK[sim][0], BLOCK[sim][1], act('courses','Volver a mis cursos') + '<a class="btn ghost" href="#ayuda">Pedir ayuda</a>') + '<p class="note" id="block-note" role="status"></p>';
   }
@@ -1293,6 +1477,12 @@ function route(){
   }
   if(show === 'discusion') renderForum();
   if(show === 'curso') renderCourse();
+  const site = ['cursos','explorar','sobre'].includes(name);
+  $('site-nav').hidden = !site; $('course-nav').hidden = site;
+  if(name === 'sobre') document.querySelector('#site-nav a[href="#explorar"]').setAttribute('aria-current','page');
+  if(show === 'cursos') renderMyCourses();
+  if(show === 'explorar') renderCatalog();
+  if(show === 'sobre') renderAbout(+about[1]);
   renderDates(); renderProgressAlert(); renderList(); paintSim();
   if(scrollMode === 'unit') toUnitTop(); else if(scrollMode !== 'keep') window.scrollTo(0,0);
   scrollMode = null;
