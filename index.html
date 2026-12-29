@@ -342,6 +342,45 @@ nav.tabs a.back{border-right:1px solid rgba(255,255,255,.35);margin-right:6px}
   .chip{min-height:44px}
   .cactions .btn{flex:1;text-align:center}
 }
+
+/* Identidad según la landing de Magíster de Médichi (29 dic): azul, blanco y ámbar, sin grises */
+:root{--med-azul:#004391; --med-celeste:#1DA7D9; --med-ambar:#F6B211; --med-barra:#002F66;
+  --color-primary:#004391; --color-primary-dark:#00306A; --color-primary-soft:#EAF2FC;
+  --text:#14213D; --muted:#45587A; --line:#D5E3F5}
+h1,h2{color:var(--med-azul)}
+.proto{background:var(--med-barra)}
+header{background:var(--med-azul);color:#fff;border:0}
+.course-id{color:#fff;border-left-color:rgba(255,255,255,.45)}
+.helpbtn,.who{color:#fff;border-color:#fff;border-radius:6px}
+header a:focus-visible{outline-color:#fff}
+nav.tabs{background:#fff;border-bottom:1px solid var(--line)}
+nav.tabs a{color:var(--med-azul)}
+nav.tabs a[aria-current="page"]{color:var(--med-azul);border-bottom-color:var(--med-ambar)}
+nav.tabs a:focus-visible{outline-color:var(--med-azul)}
+nav.tabs a.back{border-right-color:var(--line)}
+h1.tit{background:none;color:var(--med-azul);border:0;padding:0;text-transform:uppercase}
+h1.tit::after{content:"";display:block;width:56px;height:4px;background:var(--med-ambar);margin-top:6px}
+th{background:var(--med-azul)}
+.side li button[aria-current="true"]{background:var(--color-primary-soft)}
+.side li button{border-left-color:var(--med-ambar)}
+.ico{color:#5A77AA}
+.doc{border-color:#9FB9E0}
+button.doc{border-color:var(--color-primary)}
+.field input,.field textarea,.viewer select,.search select{border-color:#6F8AB8}
+.spin{border-color:#9FB9E0;border-top-color:var(--med-azul)}
+.toast,.simbar{background:var(--med-barra)}
+.netbar button,.simbar button,.simbar a{color:var(--text)}
+.org{background:var(--color-primary-soft);color:var(--med-azul)}
+.btn,.seq.labeled button,.chip+.link{border-radius:6px}
+.card,details.sec,.side,.doc,.post,.tile,.sw div,.versions figure,.tcard,.ccard{border-radius:10px}
+.tcard{overflow:hidden;padding:10px 10px 0}
+.thumb{border-radius:10px}
+.ccard .thumb{margin:12px 0 12px 12px}
+.tcard div.tbody{padding:12px 4px 14px}
+.cbanner{border-radius:0 0 9px 9px}
+footer,.on-black{background:var(--med-azul) !important}
+.on-black{background:var(--med-azul) !important}
+@media (max-width:820px){.ccard .thumb{margin:12px 12px 0}}
 </style>
 </head>
 <body>
@@ -349,7 +388,7 @@ nav.tabs a.back{border-right:1px solid rgba(255,255,255,.35);margin-right:6px}
 <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <header>
   <div class="wrap bar">
-    <div class="brand"><a href="#cursos"><img class="logo" src="logo-facultad-medicina.png" alt="Facultad de Medicina, Universidad de Chile. Ir a mis cursos" width="238" height="110"></a></div>
+    <div class="brand"><a href="#cursos"><img class="logo" src="logo-facultad-medicina-horizontal-blanco.png" alt="Facultad de Medicina, Universidad de Chile. Ir a mis cursos" width="238" height="110"></a></div>
     <div class="course-id"><strong>Campus Oriente</strong></div>
     <a class="helpbtn" href="#ayuda">Ayuda</a>
     <span class="who">Vista de estudiante</span>
@@ -604,7 +643,20 @@ nav.tabs a.back{border-right:1px solid rgba(255,255,255,.35);margin-right:6px}
 <section class="view" id="v-identidad">
   <div class="stack">
     <h1 class="tit"><span>Identidad visual</span></h1>
-    <p>Lo observado el 29 de diciembre de 2026 en las páginas del Campus Oriente del sitio de la Facultad de Medicina. No es una guía oficial.</p>
+    <p>La interfaz sigue ahora la landing de Magíster de Médichi, de la Facultad de Medicina, vista el 29 de diciembre de 2026. No es una guía oficial.</p>
+    <div class="card scroll">
+      <h2>Guía actual: landing de Magíster</h2>
+      <table>
+        <thead><tr><th>Elemento</th><th>Lo visto en la landing</th><th>En el prototipo</th></tr></thead>
+        <tbody>
+          <tr><td>Encabezado y pie</td><td>Azul con logos en blanco.</td><td>Igual, con el logo de la Facultad.</td></tr>
+          <tr><td>Menú</td><td>Fondo blanco, enlaces azules en mayúsculas.</td><td>Igual, con línea ámbar en la sección activa.</td></tr>
+          <tr><td>Acentos</td><td>Botones verde y ámbar para los accesos.</td><td>Ámbar solo como acento; los botones siguen en azul.</td></tr>
+          <tr><td>Tarjetas</td><td>Imagen con esquinas redondeadas y título azul.</td><td>Igual.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Antes se había observado esto en las páginas del Campus Oriente del sitio de la Facultad:</p>
     <div class="card scroll">
       <table>
         <thead><tr><th>Elemento</th><th>Lo visto</th><th>Tipo</th></tr></thead>
@@ -627,10 +679,10 @@ nav.tabs a.back{border-right:1px solid rgba(255,255,255,.35);margin-right:6px}
       <table>
         <thead><tr><th>Regla</th><th>En el prototipo</th></tr></thead>
         <tbody>
-          <tr><td>Colores institucionales, Pantone 287, 122, 348 y 032.</td><td>El escudo los mantiene. La interfaz usa los colores del sitio de la Facultad.</td></tr>
-          <tr><td>Sobre color, escudo a una tinta, en blanco o negro.</td><td>Cumple: pie negro con escudo blanco, sin soporte.</td></tr>
+          <tr><td>Colores institucionales, Pantone 287, 122, 348 y 032.</td><td>El escudo los mantiene. La interfaz usa los colores de la landing de Magíster.</td></tr>
+          <tr><td>Sobre color, escudo a una tinta, en blanco o negro.</td><td>Cumple: encabezado y pie azules con el logo en blanco, sin soporte.</td></tr>
           <tr><td>Barra institucional con los colores del escudo.</td><td>Retirada: el sitio de la Facultad no la usa.</td></tr>
-          <tr><td>Versión horizontal preferida, sin deformar ni reordenar.</td><td>Sin deformar. El pie usa el logo horizontal de la Facultad en blanco, que este manual no detalla.</td></tr>
+          <tr><td>Versión horizontal preferida, sin deformar ni reordenar.</td><td>Sin deformar. El encabezado y el pie usan el logo horizontal de la Facultad en blanco, que este manual no detalla.</td></tr>
           <tr><td>Tamaño mínimo: 1 cm horizontal y 1,5 cm vertical.</td><td>Cumple: el menor mide 52 px de alto.</td></tr>
           <tr><td>Área de resguardo.</td><td>El manual no define una. Se deja aire alrededor como criterio propio.</td></tr>
         </tbody>
@@ -640,22 +692,22 @@ nav.tabs a.back{border-right:1px solid rgba(255,255,255,.35);margin-right:6px}
       <h2>Escudo y sus versiones</h2>
       <div class="versions">
         <figure><img class="logo" src="escudo-uchile-color.jpg" alt="Escudo horizontal a color" width="600" height="257"><figcaption>A color, para fondos claros.</figcaption></figure>
-        <figure><img class="logo" src="logo-facultad-medicina.png" alt="Logo de la Facultad de Medicina" width="238" height="110"><figcaption>Logo de la Facultad. Es el que usa el encabezado.</figcaption></figure>
+        <figure><img class="logo" src="logo-facultad-medicina.png" alt="Logo de la Facultad de Medicina" width="238" height="110"><figcaption>Logo de la Facultad, para fondos claros.</figcaption></figure>
         <figure><img class="logo" src="escudo-uchile-negro.jpg" alt="Escudo horizontal en negro" width="600" height="257"><figcaption>En negro, para piezas a una tinta.</figcaption></figure>
         <figure class="on-black"><img class="logo" src="escudo-uchile-blanco.png" alt="Escudo horizontal en blanco" width="600" height="257"><figcaption>En blanco horizontal, para fondos oscuros.</figcaption></figure>
-        <figure class="on-black"><img class="logo" src="logo-facultad-medicina-horizontal-blanco.png" alt="Logo de la Facultad de Medicina en blanco" width="238" height="110"><figcaption>Logo de la Facultad en blanco. Es el que usa el pie.</figcaption></figure>
+        <figure class="on-black"><img class="logo" src="logo-facultad-medicina-horizontal-blanco.png" alt="Logo de la Facultad de Medicina en blanco" width="238" height="110"><figcaption>Logo de la Facultad en blanco. Es el que usan el encabezado y el pie.</figcaption></figure>
       </div>
       <p>Las versiones en blanco se obtuvieron de los archivos en negro y gris. Conviene cambiarlas por los archivos oficiales en blanco.</p>
     </div>
     <div class="card stack">
-      <h2>Colores de la Facultad en este prototipo</h2>
+      <h2>Colores de este prototipo</h2>
       <div class="sw">
-        <div style="background:#1DA7D9">Celeste<small>#1DA7D9</small></div>
-        <div style="background:#224897">Azul<small>#224897</small></div>
-        <div style="background:#646469">Gris<small>#646469</small></div>
-        <div style="background:#324366">Barra<small>#324366</small></div>
+        <div style="background:#004391">Azul<small>#004391</small></div>
+        <div style="background:#002F66">Azul oscuro<small>#002F66</small></div>
+        <div style="background:#F6B211;color:#14213D">Ámbar<small>#F6B211</small></div>
+        <div style="background:#EAF2FC;color:#14213D">Azul claro<small>#EAF2FC</small></div>
       </div>
-      <p>Son los valores de las capturas de pantalla. Los títulos usan el azul, porque el celeste se leía poco sobre blanco.</p>
+      <p>El azul y el ámbar se tomaron de una captura de la landing. El azul oscuro y el claro son derivados.</p>
     </div>
     <div class="card stack">
       <h2>Plataformas de cursos</h2>
